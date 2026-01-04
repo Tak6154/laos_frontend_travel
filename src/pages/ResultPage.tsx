@@ -5,6 +5,10 @@ import Card from '../components/ui/Card'
 import { clearAnswers, clearMbtiPersona, clearPersona, getMbtiPersona, getPersona } from '../storage/personaStorage'
 import { clearAuth } from '../storage/authStorage'
 import { logout } from '../services/api'
+import { IoIosLogOut } from "react-icons/io"; //로그아웃 아이콘
+import { FaSpinner } from "react-icons/fa"; //로딩 아이콘
+
+
 
 export default function ResultPage() {
   const persona = useMemo(() => getPersona(), [])
@@ -58,7 +62,9 @@ export default function ResultPage() {
                 disabled={logoutLoading}
                 className="inline-flex rounded-2xl border-2 border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-70"
               >
-                {logoutLoading ? '로그아웃 중...' : '로그아웃'}
+                {logoutLoading ? 
+                <FaSpinner className="w-6 h-6 text-gray-600 animate-spin" />
+                : <IoIosLogOut className="w-6 h-6 text-gray-600 "/>}
               </button>
             </div>
             {logoutError && <p className="mt-2 text-sm text-red-700">{logoutError}</p>}

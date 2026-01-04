@@ -178,5 +178,5 @@ export async function postGoogleOAuthCallback(code: string): Promise<OAuthTokenR
 export async function logout(): Promise<void> {
   const token = getAuthToken()
   const decoded = token ? jwtDecode<{ userNum?: string }>(token) : null // JWT 디코딩
-  await apiRequest<void>(`/logout/${decoded?.userNum}`, { method: 'POST' })
+  await apiRequest<void>(`/logout/${decoded?.userNum}`, { method: 'POST', headers: { Authorization: token ?? '' } })
 }
