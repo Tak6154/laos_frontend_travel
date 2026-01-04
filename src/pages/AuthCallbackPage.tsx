@@ -22,7 +22,7 @@ export default function AuthCallbackPage() {
   const code = params.get('code')
   const token = params.get('token')
   const email = params.get('email')
-  const username = params.get('username')
+  // const username = params.get('username')
 
   const immediateError = useMemo(() => {
     if (!isProvider(providerRaw)) return 'provider 정보가 없습니다.'
@@ -39,12 +39,6 @@ export default function AuthCallbackPage() {
       navigate('/planner', { replace: true })
     }
 
-    // 1) 백엔드가 redirect에서 token/profile을 query로 내려주는 경우
-    if (email) {
-      finish({ email, username: username ?? undefined }, token ?? undefined)
-      return
-    }
-
     // 2) 표준 플로우: code를 백엔드로 보내 교환
     if (!code) return
 
@@ -57,7 +51,7 @@ export default function AuthCallbackPage() {
       .catch((e: unknown) => {
         setError(e instanceof Error ? e.message : '소셜 로그인에 실패했습니다.')
       })
-  }, [code, email, immediateError, navigate, providerRaw, token, username])
+  }, [code, email, immediateError, navigate, providerRaw, token])
 
   return (
     <PageShell outerClassName="py-10">

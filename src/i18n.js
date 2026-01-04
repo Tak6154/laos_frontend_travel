@@ -16,7 +16,6 @@ i18n.use(initReactI18next).init({
   resources,
   fallbackLng: "ko",
   debug: true,
-  // keySeparator: ".", // 키 접근 방법
   interpolation: {
     escapeValue: false, // react already safes from xss
   },

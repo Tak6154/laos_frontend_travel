@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { QUESTIONS } from '../questions'
+import { getQuestions } from '../questions'
 import PageShell from '../components/layout/PageShell'
 import ProgressBar from '../components/ui/ProgressBar'
 import Spinner from '../components/ui/Spinner'
 import { analyzePersonaAsync } from '../services/personaService'
 import { clearAnswers, clearPersona, clearMbtiPersona, setAnswers, setMbtiPersona, setPersona } from '../storage/personaStorage'
+import { useTranslation } from 'react-i18next'
 
 type Message = {
   id: string
   role: 'system' | 'user'
   content: string
-  options?: [string, string]
+  options?: string[]
 }
 
 function makeId(prefix: string) {
@@ -19,9 +20,11 @@ function makeId(prefix: string) {
 }
 
 export default function PlannerPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
 
-  const totalSteps = QUESTIONS.length
+  const questions = useMemo(() => getQuestions(t), [t])
+  const totalSteps =questions.length
   const [step, setStep] = useState(0)
   const [, setAnswersState] = useState<number[]>([])
   const [isLoading, setIsLoading] = useState(false)
@@ -30,13 +33,13 @@ export default function PlannerPage() {
     {
       id: makeId('sys'),
       role: 'system',
-      content: '좋아요. 몇 가지 질문으로 당신에게 맞는 여행 일정을 추천해드릴게요.',
+      content: t("plannerPage.welcome"),
     },
     {
       id: makeId('q'),
       role: 'system',
-      content: QUESTIONS[0].title,
-      options: QUESTIONS[0].options,
+      content:questions[0].title,
+      options:questions[0].options,
     },
   ])
 
@@ -55,13 +58,13 @@ export default function PlannerPage() {
 
   const currentQuestion = useMemo(() => {
     if (step >= totalSteps) return null
-    return QUESTIONS[step]
-  }, [step, totalSteps])
+    return questions[step]
+  }, [step, totalSteps, questions])
 
   const appendNextQuestion = (nextStep: number) => {
     if (nextStep >= totalSteps) return
 
-    const next = QUESTIONS[nextStep]
+    const next =questions[nextStep]
     setMessages((prev) => [
       ...prev,
       { id: makeId('q'), role: 'system', content: next.title, options: next.options },
@@ -115,9 +118,9 @@ export default function PlannerPage() {
   return (
     <PageShell>
       <header className="mb-4">
-        <h1 className="text-2xl font-bold text-slate-900">여행 일정 추천</h1>
+        <h1 className="text-2xl font-bold text-slate-900">{t("plannerPage.title")}</h1>
         <p className="mt-1 text-sm text-slate-600">
-          질문에 답하면 아래로 이어서 안내해드려요.
+          {t("plannerPage.subTitle")}
         </p>
         <div className="mt-3">
           <ProgressBar percent={percent} />
@@ -164,7 +167,7 @@ export default function PlannerPage() {
                 <div className="flex items-center gap-3">
                   <Spinner />
                   <p className="text-sm text-slate-700">
-                    다음 질문으로 이동 중입니다...
+                    {t("plannerPage.test.loading")}
                   </p>
                 </div>
               </div>

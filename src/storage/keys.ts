@@ -7,4 +7,6 @@ export const STORAGE_KEYS = {
   users: 'mt_users',
   persona: 'mt_persona',
   answers: 'mt_answers',
+  favorites: 'mt_favorites',
+  history: 'mt_history',
 } as const

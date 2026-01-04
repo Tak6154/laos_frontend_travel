@@ -7,7 +7,7 @@ import Spinner from '../components/ui/Spinner'
 import { postQuestion } from '../services/api'
 import { getAnswers, getMbtiPersona, setPersona } from '../storage/personaStorage'
 import type { Persona } from '../types/persona'
-
+import { useTranslation } from 'react-i18next'
 function tryParseJson(raw: string): unknown | null {
   try {
     return JSON.parse(raw)
@@ -17,7 +17,6 @@ function tryParseJson(raw: string): unknown | null {
 }
 
 function normalizeQuestionResponse(data: unknown): Persona {
-  // 배열 형태만 지원: [{ travel_destination, recommend_reason } ...]
   if (Array.isArray(data)) {
     const recommendations = data.map((item, idx) => {
       const destination = typeof item === 'object' && item
@@ -67,6 +66,7 @@ function normalizeQuestionResponse(data: unknown): Persona {
 }
 
 export default function FollowupQuestionPage() {
+  const {t} = useTranslation();
   const navigate = useNavigate()
   const [answers] = useState<number[] | null>(() => getAnswers())
   const [prompt, setPrompt] = useState('')
@@ -123,23 +123,23 @@ export default function FollowupQuestionPage() {
   return (
     <PageShell outerClassName="py-10">
       <Card>
-        <h1 className="text-2xl font-bold text-slate-900">조금만 더 알려주세요</h1>
+        <h1 className="text-2xl font-bold text-slate-900">{t("questionPage.title")}</h1>
         <p className="mt-2 text-sm text-slate-600">
-          궁금한 점이나 여행 목적을 적어주시면 추천에 반영해볼게요. 건너뛰어도 괜찮아요.
+          {t("questionPage.subTitle")}
         </p>
 
         <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
           <label className="block space-y-2">
-            <div className="text-sm font-medium text-slate-800">추가 요청 (선택)</div>
+            <div className="text-sm font-medium text-slate-800">{t("questionPage.textBox")}</div>
             <textarea
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               className="w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm transition-colors focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
               rows={5}
-              placeholder="예)연인과의 여행."
+              placeholder={t("questionPage.placeholder")}
               disabled={loading}
             />
-            <p className="text-xs text-slate-500">예: 신혼여행, 아이 동반, 할머니와 이동 편한 루트, 야간 이동 최소화 등</p>
+            <p className="text-xs text-slate-500">{t("questionPage.hint")}</p>
           </label>
 
           {error && <p className="text-sm text-red-700">{error}</p>}
@@ -151,7 +151,7 @@ export default function FollowupQuestionPage() {
               className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
             >
               {loading && <Spinner />}
-              결과 보기
+              {t("questionPage.submit")}
             </button>
             <button
               type="button"
@@ -159,7 +159,7 @@ export default function FollowupQuestionPage() {
               disabled={loading}
               className="inline-flex items-center gap-2 rounded-2xl border-2 border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-70"
             >
-              건너뛰고 결과 보기
+              {t("questionPage.skip")}
             </button>
           </div>
         </form>
