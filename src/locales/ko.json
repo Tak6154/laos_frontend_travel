@@ -4,6 +4,7 @@
     "login":"로그인",
     "loginING":"로그인 중...",
     "register":"회원가입",
+    "registerING":"회원가입 중...",
     "id":"아이디",
     "password":"비밀번호",
     "or":"또는",
@@ -75,6 +76,20 @@
     "mbti":"당신의 mbti인 {{mbti}}(을)를 바탕으로 추천한 결과에요!",
     "resultTitle":"추천 결과",
     "resultSubTitle":"당신의 성향에 맞는 여행지를 확인하세요."
+  },
+  "settings": {
+    "title": "설정",
+    "language": "언어",
+    "languageAria": "언어: {{current}}",
+    "logout": "로그아웃",
+    "loggingOut": "로그아웃 중...",
+    "logoutFailed": "로그아웃에 실패했습니다.",
+    "deleteAccount": "회원탈퇴",
+    "deleting": "탈퇴 중...",
+    "deleteConfirm": "정말로 회원탈퇴 하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
+    "deleteFailed": "회원탈퇴에 실패했습니다.",
+    "openSettings": "설정 열기",
+    "close": "닫기"
   }
 
 }

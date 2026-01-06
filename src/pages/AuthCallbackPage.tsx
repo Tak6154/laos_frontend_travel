@@ -1,15 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { exchangeCodeForToken } from '../services/authService'
-import type { OAuthProvider } from '../services/authService'
 import PageShell from '../components/layout/PageShell'
 import Card from '../components/ui/Card'
 import Spinner from '../components/ui/Spinner'
 import { setAuthed } from '../storage/authStorage'
-
-function isProvider(v: string | null): v is OAuthProvider {
-  return v === 'google' || v === 'facebook'
-}
 
 export default function AuthCallbackPage() {
   const navigate = useNavigate()
@@ -18,40 +13,47 @@ export default function AuthCallbackPage() {
 
   const params = useMemo(() => new URLSearchParams(location.search), [location.search])
 
-  const providerRaw = params.get('provider')
   const code = params.get('code')
-  const token = params.get('token')
-  const email = params.get('email')
-  // const username = params.get('username')
+  console.log("✅ 인가 코드:", code)
+  console.log("✅ 코드 길이:", code?.length)
+  console.log("✅ 슬래시 포함?:", code?.includes('/'))
+  const state = params.get('state')
+  const oauthError = params.get('error')
+  const oauthErrorDescription = params.get('error_description')
 
   const immediateError = useMemo(() => {
-    if (!isProvider(providerRaw)) return 'provider 정보가 없습니다.'
-    if (!email && !code) return 'code 또는 email 파라미터가 없습니다.'
+    if (oauthError) return oauthErrorDescription ? `${oauthError}: ${oauthErrorDescription}` : oauthError
+    if (!code) return '인가 코드(code)가 없습니다.'
+    if (!state) return 'state 값이 없습니다.'
+    const expectedState = sessionStorage.getItem('mt_oauth_state')
+    if (!expectedState) return 'state(세션) 값이 없습니다.'
+    if (expectedState !== state) return 'state 값이 일치하지 않습니다.'
     return null
-  }, [code, email, providerRaw])
+  }, [code, oauthError, oauthErrorDescription, state])
 
   useEffect(() => {
     if (immediateError) return
-    if (!isProvider(providerRaw)) return
+
+    const provider = (sessionStorage.getItem('mt_oauth_provider') as 'google' | null) ?? 'google'
+    const redirectUri =
+      sessionStorage.getItem('mt_oauth_redirect_uri') ?? `${window.location.origin}/auth/callback`
 
     const finish = (profile: { email: string; username?: string }, accessToken?: string, refreshToken?: string) => {
       setAuthed({ email: profile.email }, accessToken, undefined, refreshToken)
       navigate('/planner', { replace: true })
     }
 
-    // 2) 표준 플로우: code를 백엔드로 보내 교환
+    // code를 백엔드로 보내 교환
     if (!code) return
 
-    const redirectUri = `${window.location.origin}/auth/callback`
-
-    exchangeCodeForToken({ provider: providerRaw, code, redirectUri })
+    exchangeCodeForToken({ provider, code, redirectUri })
       .then((result) => {
-        finish(result.profile, result.token)
+        finish(result.profile, result.token ?? result.accessToken, result.refreshToken)
       })
       .catch((e: unknown) => {
         setError(e instanceof Error ? e.message : '소셜 로그인에 실패했습니다.')
       })
-  }, [code, email, immediateError, navigate, providerRaw, token])
+  }, [code, immediateError, navigate])
 
   return (
     <PageShell outerClassName="py-10">

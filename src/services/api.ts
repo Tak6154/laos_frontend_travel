@@ -1,6 +1,6 @@
 import axios, { AxiosHeaders, type AxiosInstance, type AxiosRequestHeaders } from 'axios'
 import type { Persona } from '../types/persona'
-import { jwtDecode } from 'jwt-decode' //jwt 디코드 라이브러리
+// import { jwtDecode } from 'jwt-decode' //jwt 디코드 라이브러리
 import { getAuthToken } from '../storage/authStorage'
 
 export type AuthResponse = {
@@ -75,7 +75,11 @@ async function apiRequest<T>(path: string, init: ApiInit = {}): Promise<T> {
   const headers: AxiosRequestHeaders = new AxiosHeaders({ 'Content-Type': 'application/json', ...(init.headers ?? {}) })
   if (!skipAuth) {
     const token = init.token ?? getAuthToken()
-    if (token) headers.Authorization = `Bearer ${token}`
+    if (token) {
+      // 표준(Bearer) + 일부 백엔드 레거시(AccessToken 헤더) 모두 대응
+      headers.Authorization = `Bearer ${token}`
+      ;(headers as Record<string, string>)['AccessToken'] = token
+    }
   }
 
   try {
@@ -147,36 +151,23 @@ export async function postLogin(payload: {
   return apiRequest<AuthResponse>('/login', { method: 'POST', body: payload, skipAuth: true })
 }
 
-// export async function postEmailCode(payload: { email: string }): Promise<AuthResponse> {
-//   // 이메일 인증 코드 요청
-//   return apiRequest<AuthResponse>('/auth/email/send', { method: 'POST', body: payload, skipAuth: true })
-// }
-// export async function 
-
-export async function postFacebookOAuthCallback(code: string): Promise<OAuthTokenResponse> {
-  // 페이스북 OAuth 콜백: 인가 코드를 Authorization 헤더로 전달
-  const base = normalizeBase(import.meta.env.VITE_BASE_API_URL as string | undefined) ?? ensureApiBase()
-  return apiRequest<OAuthTokenResponse>('/oauth/callback/facebook', {
-    method: 'POST',
-    skipAuth: true,
-    headers: { Authorization: code },
-    baseOverride: base,
-  })
-}
-
 export async function postGoogleOAuthCallback(code: string): Promise<OAuthTokenResponse> {
-  // 구글 OAuth 콜백: 인가 코드를 Authorization 헤더로 전달
+  // 소셜 연동/콜백: Authorization 헤더는 AccessToken(Bearer) 용도로 유지하고, 인가 코드는 body로 보낸다.
   const base = normalizeBase(import.meta.env.VITE_AUTH_API_URL as string | undefined) ?? ensureApiBase()
   return apiRequest<OAuthTokenResponse>('/oauth/callback/google', {
     method: 'POST',
-    skipAuth: true,
-    headers: { Authorization: code },
+    body: { code },
+    skipAuth: false,
     baseOverride: base,
   })
 }
 
 export async function logout(): Promise<void> {
-  const token = getAuthToken()
-  const decoded = token ? jwtDecode<{ userNum?: string }>(token) : null // JWT 디코딩
-  await apiRequest<void>(`/logout/${decoded?.userNum}`, { method: 'POST', headers: { Authorization: token ?? '' } })
+//로그아웃
+  await apiRequest<void>(`/logout`, { method: 'POST' })
+
+}
+export async function deletedAccount(): Promise<void> {
+  // 회원탈퇴
+  await apiRequest<void>('/delete/user', { method: 'DELETE' })
 }

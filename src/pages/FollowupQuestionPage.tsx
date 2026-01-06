@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import PageShell from '../components/layout/PageShell'
 import Card from '../components/ui/Card'
 import Spinner from '../components/ui/Spinner'
+import SettingsModal from '../components/ui/SettingsModal'
 import { postQuestion } from '../services/api'
 import { getAnswers, getMbtiPersona, setPersona } from '../storage/personaStorage'
 import type { Persona } from '../types/persona'
@@ -123,10 +124,15 @@ export default function FollowupQuestionPage() {
   return (
     <PageShell outerClassName="py-10">
       <Card>
-        <h1 className="text-2xl font-bold text-slate-900">{t("questionPage.title")}</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          {t("questionPage.subTitle")}
-        </p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">{t("questionPage.title")}</h1>
+            <p className="mt-2 text-sm text-slate-600">
+              {t("questionPage.subTitle")}
+            </p>
+          </div>
+          <SettingsModal />
+        </div>
 
         <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
           <label className="block space-y-2">

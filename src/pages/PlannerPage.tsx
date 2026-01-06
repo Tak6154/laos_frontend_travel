@@ -4,6 +4,7 @@ import { getQuestions } from '../questions'
 import PageShell from '../components/layout/PageShell'
 import ProgressBar from '../components/ui/ProgressBar'
 import Spinner from '../components/ui/Spinner'
+import SettingsModal from '../components/ui/SettingsModal'
 import { analyzePersonaAsync } from '../services/personaService'
 import { clearAnswers, clearPersona, clearMbtiPersona, setAnswers, setMbtiPersona, setPersona } from '../storage/personaStorage'
 import { useTranslation } from 'react-i18next'
@@ -118,10 +119,15 @@ export default function PlannerPage() {
   return (
     <PageShell>
       <header className="mb-4">
-        <h1 className="text-2xl font-bold text-slate-900">{t("plannerPage.title")}</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          {t("plannerPage.subTitle")}
-        </p>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">{t("plannerPage.title")}</h1>
+            <p className="mt-1 text-sm text-slate-600">
+              {t("plannerPage.subTitle")}
+            </p>
+          </div>
+          <SettingsModal />
+        </div>
         <div className="mt-3">
           <ProgressBar percent={percent} />
         </div>

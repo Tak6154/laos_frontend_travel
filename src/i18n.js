@@ -2,6 +2,7 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import translationEn from "./locales/en.json";
 import translationKo from "./locales/ko.json";
+import translationLo from "./locales/lo.json";
 
 const resources = {
   en: {
@@ -10,6 +11,9 @@ const resources = {
   ko: {
     translation: translationKo,
   },
+  lo:{
+    translation: translationLo
+  }
 };
 
 i18n.use(initReactI18next).init({ 

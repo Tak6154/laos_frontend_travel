@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PageShell from '../components/layout/PageShell'
 import Card from '../components/ui/Card'
 import ToggleTabs from '../components/ui/ToggleTabs'
+import SettingsModal from '../components/ui/SettingsModal'
 import { setAuthed } from '../storage/authStorage'
 import { postLogin, postRegister, } from '../services/api'
 import { useTranslation } from 'react-i18next'
@@ -12,10 +13,7 @@ import { useTranslation } from 'react-i18next'
 export default function LoginPage() {
   const navigate = useNavigate()
   const [mode, setMode] = useState<'login' | 'signup'>('login')
-  const { t,i18n } = useTranslation()
-
-  const [isLanguageMenuOpen, setIsLanguageMenuOpen] = useState(false)
-  const languageMenuRef = useRef<HTMLDivElement | null>(null)
+  const { t } = useTranslation()
 
   const [loginEmail, setLoginEmail] = useState('')
   const [loginPassword, setLoginPassword] = useState('')
@@ -111,107 +109,13 @@ export default function LoginPage() {
     }
 
   }
-  type LanguageCode = 'ko' | 'en'
-
-  const languageOptions: Array<{ value: LanguageCode; label: string }> = [
-    { value: 'ko', label: '한국어' },
-    { value: 'en', label: 'English' },
-  ]
-
-  const currentLng = ((i18n.resolvedLanguage || i18n.language || 'ko').split('-')[0] ||
-    'ko') as LanguageCode
-
-  const currentLabel =
-    languageOptions.find((opt) => opt.value === currentLng)?.label ?? '한국어'
-
-  useEffect(() => {
-    if (!isLanguageMenuOpen) return
-
-    const onPointerDown = (e: MouseEvent | TouchEvent) => {
-      const target = e.target as Node | null
-      if (!target) return
-      if (languageMenuRef.current?.contains(target)) return
-      setIsLanguageMenuOpen(false)
-    }
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsLanguageMenuOpen(false)
-    }
-
-    document.addEventListener('mousedown', onPointerDown)
-    document.addEventListener('touchstart', onPointerDown)
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown)
-      document.removeEventListener('touchstart', onPointerDown)
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [isLanguageMenuOpen])
 
   return (
     <PageShell outerClassName="py-10">
       <Card>
-        <div className="relative flex items-center justify-between">
+        <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-slate-900">MBTI Travel</h1>
-          <div ref={languageMenuRef} className="relative">
-            <button
-              type="button"
-              aria-label={`Language: ${currentLabel}`}
-              aria-haspopup="listbox"
-              aria-expanded={isLanguageMenuOpen}
-              onClick={() => setIsLanguageMenuOpen((v) => !v)}
-              className="flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-slate-200 bg-white text-slate-700 shadow-lg transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <path d="M2 12h20" />
-                <path d="M12 2a15 15 0 0 1 0 20" />
-                <path d="M12 2a15 15 0 0 0 0 20" />
-              </svg>
-            </button>
-
-            {isLanguageMenuOpen && (
-              <div
-                role="listbox"
-                aria-label="Language"
-                className="absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-2xl border-2 border-slate-200 bg-white shadow-lg"
-              >
-                {languageOptions.map((opt) => {
-                  const isActive = opt.value === currentLng
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      role="option"
-                      aria-selected={isActive}
-                      onClick={() => {
-                        localStorage.setItem('lng', opt.value)
-                        i18n.changeLanguage(opt.value)
-                        setIsLanguageMenuOpen(false)
-                      }}
-                      className={
-                        'flex w-full items-center justify-between px-4 py-3 text-sm transition-colors ' +
-                        (isActive
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-white text-slate-900 hover:bg-blue-50')
-                      }
-                    >
-                      <span>{opt.label}</span>
-                      {isActive && <span aria-hidden="true">✓</span>}
-                    </button>
-                  )
-                })}
-              </div>
-            )}
-          </div>
+          <SettingsModal />
         </div>
         
         <p className="mt-1 text-sm text-slate-600">{t('loginPage.message')}</p>

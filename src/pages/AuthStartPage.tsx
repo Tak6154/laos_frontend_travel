@@ -1,13 +1,13 @@
 import { useEffect } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
-import { buildStartOAuthUrl } from '../services/authService'
+import { buildGoogleAuthorizeUrl, createOAuthState } from '../services/authService'
 import type { OAuthProvider } from '../services/authService'
 import PageShell from '../components/layout/PageShell'
 import Card from '../components/ui/Card'
 import Spinner from '../components/ui/Spinner'
 
 function isProvider(v: string | undefined): v is OAuthProvider {
-  return v === 'google' || v === 'facebook'
+  return v === 'google'
 }
 
 export default function AuthStartPage() {
@@ -17,8 +17,23 @@ export default function AuthStartPage() {
   useEffect(() => {
     if (!isProvider(provider)) return
 
-    const redirectUri = `${window.location.origin}/auth/callback`
-    const url = buildStartOAuthUrl(provider, redirectUri)
+    const clientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim()
+    if (!clientId) {
+      // 환경변수가 없으면 로그인 화면으로 돌려보낸다.
+      window.location.assign('/login')
+      return
+    }
+
+    const redirectUri =
+      (import.meta.env.VITE_GOOGLE_REDIRECT_URI as string | undefined)?.trim() ||
+      `${window.location.origin}/auth/callback`
+
+    const state = createOAuthState()
+    sessionStorage.setItem('mt_oauth_provider', provider)
+    sessionStorage.setItem('mt_oauth_state', state)
+    sessionStorage.setItem('mt_oauth_redirect_uri', redirectUri)
+
+    const url = buildGoogleAuthorizeUrl({ clientId, redirectUri, state })
     window.location.assign(url)
   }, [provider])
 

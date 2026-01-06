@@ -4,6 +4,7 @@
     "login": "Login",
     "loginING": "Logging in...",
     "register": "Sign Up",
+    "registerING":"Signing up...",
     "id": "Username",
     "password": "Password",
     "or": "or",
@@ -74,5 +75,19 @@
     "mbti": "Here is the result recommended based on your MBTI, {{mbti}}!",
     "resultTitle": "Recommendation Result",
     "resultSubTitle": "Check the travel destination that matches your personality."
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "languageAria": "Language: {{current}}",
+    "logout": "Logout",
+    "loggingOut": "Logging out...",
+    "logoutFailed": "Failed to logout.",
+    "deleteAccount": "Delete Account",
+    "deleting": "Deleting...",
+    "deleteConfirm": "Are you sure you want to delete your account? This action cannot be undone.",
+    "deleteFailed": "Failed to delete account.",
+    "openSettings": "Open Settings",
+    "close": "Close"
   }
 }
