@@ -102,7 +102,7 @@ export async function postPersonaAnalysis(answers: MbtiAnswer[]): Promise<Person
   })
 }
 
-export async function postQuestion(payload: { content: string }): Promise<unknown> {
+export async function postQuestion(payload: { prompt: string, lang: string }): Promise<unknown> {
   // 질문 등록 엔드포인트로 자연어 요청을 보냄 (응답 포맷이 유동적이라 unknown 처리)
   return apiRequest<unknown>('/question', {
     method: 'POST',

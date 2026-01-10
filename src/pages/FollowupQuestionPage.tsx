@@ -67,7 +67,7 @@ function normalizeQuestionResponse(data: unknown): Persona {
 }
 
 export default function FollowupQuestionPage() {
-  const {t} = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate()
   const [answers] = useState<number[] | null>(() => getAnswers())
   const [prompt, setPrompt] = useState('')
@@ -86,10 +86,10 @@ export default function FollowupQuestionPage() {
     setError(null)
 
     try {
-      const content = value.trim()
+      const prompt = value.trim()
 
       // 질문 등록 엔드포인트로 자연어 전달 (필수 토큰 자동 포함)
-      const response = await postQuestion({ content })
+      const response = await postQuestion({ prompt, lang: i18n.language })
       const persona = normalizeQuestionResponse(response)
 
       // MBTI 기반 정보는 유지하고, 추천/여행지 응답을 병합해 저장
