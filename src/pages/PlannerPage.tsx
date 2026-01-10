@@ -5,6 +5,8 @@ import PageShell from '../components/layout/PageShell'
 import ProgressBar from '../components/ui/ProgressBar'
 import Spinner from '../components/ui/Spinner'
 import SettingsModal from '../components/ui/SettingsModal'
+import ChatMessage from '../components/ui/ChatMessage'
+import Button from '../components/ui/Button'
 import { analyzePersonaAsync } from '../services/personaService'
 import { clearAnswers, clearPersona, clearMbtiPersona, setAnswers, setMbtiPersona, setPersona } from '../storage/personaStorage'
 import { useTranslation } from 'react-i18next'
@@ -134,38 +136,28 @@ export default function PlannerPage() {
       </header>
 
       <main className="space-y-3">
-          {messages.map((m) => {
-            const isSystem = m.role === 'system'
-            return (
-              <div key={m.id} className={isSystem ? 'flex' : 'flex justify-end'}>
-                <div
-                  className={
-                    'max-w-[85%] rounded-2xl p-4 shadow-lg ' +
-                    (isSystem
-                      ? 'bg-white text-slate-800'
-                      : 'bg-blue-600 text-white')
-                  }
-                >
-                  <p className="text-sm leading-relaxed">{m.content}</p>
-
-                  {m.options && !isLoading && step < totalSteps && (
-                    <div className="mt-3 space-y-2">
-                      {m.options.map((label, idx) => (
-                        <button
-                          key={label}
-                          type="button"
-                          onClick={() => onSelect(idx)}
-                          className="w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-left text-slate-900 transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+          {messages.map((m) => (
+            <ChatMessage key={m.id} role={m.role}>
+              <p className="text-sm leading-relaxed">{m.content}</p>
+              
+              {m.options && !isLoading && step < totalSteps && (
+                <div className="mt-3 space-y-2">
+                  {m.options.map((label, idx) => (
+                    <Button
+                      key={label}
+                      type="button"
+                      onClick={() => onSelect(idx)}
+                      variant="outline"
+                      fullWidth
+                      className="text-left"
+                    >
+                      {label}
+                    </Button>
+                  ))}
                 </div>
-              </div>
-            )
-          })}
+              )}
+            </ChatMessage>
+          ))}
 
           {isLoading && (
             <div className="flex">

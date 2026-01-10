@@ -5,6 +5,10 @@ import PageShell from '../components/layout/PageShell'
 import Card from '../components/ui/Card'
 import ToggleTabs from '../components/ui/ToggleTabs'
 import SettingsModal from '../components/ui/SettingsModal'
+import Button from '../components/ui/Button'
+import Input from '../components/ui/Input'
+import Alert from '../components/ui/Alert'
+import Divider from '../components/ui/Divider'
 import { setAuthed } from '../storage/authStorage'
 import { postLogin, postRegister, } from '../services/api'
 import { useTranslation } from 'react-i18next'
@@ -134,51 +138,38 @@ export default function LoginPage() {
         </div>
 
         <div className="mt-5">
-          {formError && (
-            <div className="mb-4 rounded-2xl border-2 border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
-              {formError}
-            </div>
-          )}
+          {formError && <Alert type="error" className="mb-4">{formError}</Alert>}
 
           {mode === 'login' ? (
             <form className="space-y-4" onSubmit={onSubmitLogin}>
-                <div>
-                  <label className="text-sm font-medium text-slate-700" htmlFor="loginEmail">
-                    {t("loginPage.id")}
-                  </label>
-                  <input
-                    id="loginEmail"
-                    type="text"
-                    required
-                    value={loginEmail}
-                    onChange={(e) => setLoginEmail(e.target.value)}
-                    className="mt-2 w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none focus:border-blue-500"
-                    placeholder="your_id"
-                  />
-                </div>
+                <Input
+                  id="loginEmail"
+                  type="text"
+                  label={t("loginPage.id")}
+                  required
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  placeholder="your_id"
+                />
 
-                <div>
-                  <label className="text-sm font-medium text-slate-700" htmlFor="loginPassword">
-                    {t("loginPage.password")}
-                  </label>
-                  <input
-                    id="loginPassword"
-                    type="password"
-                    required
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                    className="mt-2 w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none focus:border-blue-500"
-                    placeholder="••••••••"
-                  />
-                </div>
+                <Input
+                  id="loginPassword"
+                  type="password"
+                  label={t("loginPage.password")}
+                  required
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="••••••••"
+                />
 
-                <button
+                <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full rounded-2xl bg-blue-600 px-4 py-3 font-semibold text-white shadow-lg transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  variant="primary"
+                  fullWidth
                 >
                   {isSubmitting ? t('loginPage.loginING') : t('loginPage.login')}
-                </button>
+                </Button>
 
                 {/* <p className="text-xs text-slate-500">
                   데모용 UI입니다. 실제 인증은 연결되어 있지 않습니다.
@@ -186,79 +177,54 @@ export default function LoginPage() {
             </form>
           ) : (
             <form className="space-y-4" onSubmit={onSubmitSignup}>
-                <div>
-                  <label className="text-sm font-medium text-slate-700" htmlFor="signupEmail">
-                    {t('loginPage.Email')}
-                  </label>
-                  <div className="mt-2 flex gap-2">
-                    <input
-                      id="signupEmail"
-                      type="email"
-                      required
-                      value={signupEmail}
-                      onChange={(e) => setSignupEmail(e.target.value)}
-                      className="w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none focus:border-blue-500"
-                      placeholder="you@example.com"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-slate-700" htmlFor="signupUsername">
-                    {t("loginPage.id")}
-                  </label>
-                  <div className="mt-2 flex gap-2">
-                    <input
-                      id="signupUsername"
-                      type="text"
-                      required
-                      value={signupUsername}
-                      onChange={(e) => setSignupUsername(e.target.value)}
-                      className="w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none focus:border-blue-500"
-                      placeholder={t("loginPage.placeholder.id")}
-                    />
-                  </div>
-                </div>
+                <Input
+                  id="signupEmail"
+                  type="email"
+                  label={t('loginPage.Email')}
+                  required
+                  value={signupEmail}
+                  onChange={(e) => setSignupEmail(e.target.value)}
+                  placeholder="you@example.com"
+                />
 
-                <div>
-                  <label className="text-sm font-medium text-slate-700" htmlFor="signupPassword">
-                    {t("loginPage.password")}
-                  </label>
-                  <input
-                    id="signupPassword"
-                    type="password"
-                    required
-                    value={signupPassword}
-                    onChange={(e) => setSignupPassword(e.target.value)}
-                    className="mt-2 w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none focus:border-blue-500"
-                    placeholder={t("loginPage.placeholder.password")}
-                  />
-                </div>
+                <Input
+                  id="signupUsername"
+                  type="text"
+                  label={t("loginPage.id")}
+                  required
+                  value={signupUsername}
+                  onChange={(e) => setSignupUsername(e.target.value)}
+                  placeholder={t("loginPage.placeholder.id")}
+                />
 
-                <div>
-                  <label
-                    className="text-sm font-medium text-slate-700"
-                    htmlFor="signupPasswordConfirm"
-                  >
-                    {t("loginPage.checkPW")}
-                  </label>
-                  <input
-                    id="signupPasswordConfirm"
-                    type="password"
-                    required
-                    value={signupPasswordConfirm}
-                    onChange={(e) => setSignupPasswordConfirm(e.target.value)}
-                    className="mt-2 w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none focus:border-blue-500"
-                    placeholder={t("loginPage.placeholder.checkPW")}
-                  />
-                </div>
+                <Input
+                  id="signupPassword"
+                  type="password"
+                  label={t("loginPage.password")}
+                  required
+                  value={signupPassword}
+                  onChange={(e) => setSignupPassword(e.target.value)}
+                  placeholder={t("loginPage.placeholder.password")}
+                />
 
-                <button
+                <Input
+                  id="signupPasswordConfirm"
+                  type="password"
+                  label={t("loginPage.checkPW")}
+                  required
+                  value={signupPasswordConfirm}
+                  onChange={(e) => setSignupPasswordConfirm(e.target.value)}
+                  placeholder={t("loginPage.placeholder.checkPW")}
+                />
+
+                <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full rounded-2xl bg-blue-600 px-4 py-3 font-semibold text-white shadow-lg transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  variant="primary"
+                  fullWidth
                 >
                   {isSubmitting ? t('loginPage.registerING') : t('loginPage.register')}
-                </button>
+                </Button>
 
                 <p className="text-xs text-slate-500">
                   {t('loginPage.registerMSG')}
@@ -266,20 +232,17 @@ export default function LoginPage() {
             </form>
           )}
 
-          <div className="my-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-slate-200" />
-            <span className="text-xs text-slate-500">{t('loginPage.or')}</span>
-            <div className="h-px flex-1 bg-slate-200" />
-          </div>
+          <Divider text={t('loginPage.or')} className="my-5" />
 
           <div className="flex flex-col gap-2">
-            <button
+            <Button
               type="button"
               onClick={() => onSocialLogin('google')}
-              className="rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-lg transition-colors hover:bg-blue-50"
+              variant="outline"
+              fullWidth
             >
               Google
-            </button>
+            </Button>
           </div>
         </div>
       </Card>

@@ -3,6 +3,8 @@ import { Link, Navigate } from 'react-router-dom'
 import PageShell from '../components/layout/PageShell'
 import Card from '../components/ui/Card'
 import SettingsModal from '../components/ui/SettingsModal'
+import Button from '../components/ui/Button'
+import Badge from '../components/ui/Badge'
 import { getMbtiPersona, getPersona } from '../storage/personaStorage'
 import { useTranslation } from 'react-i18next'
 
@@ -32,11 +34,10 @@ export default function ResultPage() {
             <SettingsModal />
           </div>
           <div className="mt-4">
-            <Link
-              to="/planner"
-              className="inline-flex rounded-2xl border-2 border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-blue-50"
-            >
-              {t("resultPage.reSearch")}
+            <Link to="/planner">
+              <Button variant="outline" size="sm">
+                {t("resultPage.reSearch")}
+              </Button>
             </Link>
           </div>
         </Card>
@@ -55,12 +56,9 @@ export default function ResultPage() {
           <p className="mt-3 text-slate-700">{mbtiPersona?.description ?? persona.description ?? ''}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {(mbtiPersona?.tags ?? persona.tags ?? []).map((tag) => (
-              <span
-                key={tag}
-                className="rounded-full bg-blue-50 px-3 py-1 text-sm text-blue-700"
-              >
+              <Badge key={tag} variant="primary">
                 {tag}
-              </span>
+              </Badge>
             ))}
           </div>
         </Card>
