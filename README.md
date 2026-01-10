@@ -63,10 +63,7 @@ export default defineConfig([
 
   백엔드가 붙기 전까지는 없어도 동작합니다. (없으면 로컬 분석/데모 플로우로 동작)
 
-  - `VITE_AUTH_API_URL`: OAuth code 교환 등을 처리할 백엔드 주소
-  - `VITE_PERSONA_API_URL`: 답변을 기반으로 페르소나/일정 결과를 반환하는 백엔드 주소
-
-  예시는 `.env.example` 참고.
+  - `VITE_API_BASE_URL`: OAuth code 교환, 페르소나 생성 등을 처리할 백엔드 주소
 
   ## 저장소(브라우저 스토리지) 사용
 
