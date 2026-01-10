@@ -131,7 +131,7 @@ export async function postLogin(payload: {
 
 export async function postGoogleOAuthCallback(code: string): Promise<OAuthTokenResponse> {
   // 소셜 연동/콜백: Authorization 헤더는 AccessToken(Bearer) 용도로 유지하고, 인가 코드는 body로 보낸다.
-  const base = normalizeBase(import.meta.env.VITE_AUTH_API_URL as string | undefined) ?? ensureApiBase()
+  const base = normalizeBase(import.meta.env.VITE_API_BASE_URL as string | undefined) ?? ensureApiBase()
   return apiRequest<OAuthTokenResponse>('/oauth/callback/google', {
     method: 'POST',
     body: { code },

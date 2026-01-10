@@ -10,7 +10,7 @@ function getAuthApiBase(): string {
   // dev에서는 Vite proxy(/api)로 우선 전송 (CORS 문제 해결)
   if (import.meta.env.DEV) return '/api'
 
-  const authBase = normalizeBase(import.meta.env.VITE_AUTH_API_URL as string | undefined)
+  const authBase = normalizeBase(import.meta.env.VITE_API_BASE_URL as string | undefined)
   const apiBase = normalizeBase(import.meta.env.VITE_API_BASE_URL as string | undefined)
   const resolved = authBase ?? apiBase
   if (!resolved) throw new Error('VITE_AUTH_API_URL 또는 VITE_API_BASE_URL이 설정되지 않았습니다.')
