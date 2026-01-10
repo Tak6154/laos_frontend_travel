@@ -1,18 +1,5 @@
 import { jwtDecode } from 'jwt-decode'
-
-export type OAuthProvider = 'google'
-
-export type AuthProfile = {
-  email: string
-  username?: string
-}
-
-export type AuthCallbackResult = {
-  profile: AuthProfile
-  token?: string
-  accessToken?: string
-  refreshToken?: string
-}
+import type { OAuthProvider, AuthCallbackResult } from '../types/auth'
 
 function normalizeBase(url: string | undefined): string | undefined {
   const normalized = url?.trim().replace(/\/$/, '')

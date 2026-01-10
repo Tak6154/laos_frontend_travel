@@ -1,7 +1,5 @@
-export type Question = {
-  title: string
-  options: [string, string]
-}
+import type { Question } from './types/question'
+
 export const getQuestions = (t: (key: string) => string): Question[] => [ //성향 테스트 질문지
   { 
     title: t("plannerPage.test.q0.title"), //E or I

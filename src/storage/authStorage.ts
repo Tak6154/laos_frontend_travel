@@ -1,9 +1,5 @@
 import { STORAGE_KEYS } from './keys'
-
-
-export type AuthProfile = {
-  email: string
-}
+import type { AuthProfile } from '../types/auth'
 
 export function isAuthed(): boolean {
   return Boolean(getAuthToken())
