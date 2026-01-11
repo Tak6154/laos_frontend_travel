@@ -2,7 +2,7 @@ import axios, { AxiosHeaders, type AxiosInstance, type AxiosRequestHeaders } fro
 import type { Persona } from '../types/persona'
 import type { AuthResponse, OAuthTokenResponse, MbtiAnswer } from '../types/api'
 // import { jwtDecode } from 'jwt-decode' //jwt 디코드 라이브러리
-import { getAuthToken } from '../storage/authStorage'
+import { getAuthToken, getRefreshToken, setAuthed, getAuthEmail, clearAuth } from '../storage/authStorage'
 
 type ApiInit = {
   method?: 'GET' | 'POST' | 'DELETE'
@@ -38,6 +38,71 @@ function createClient(baseURL: string): AxiosInstance {
     withCredentials: true,
     headers: { 'Content-Type': 'application/json' },
   })
+
+  // Response interceptor: 401 에러 시 refresh token으로 access token 갱신
+  client.interceptors.response.use(
+    (response) => response,
+    async (error) => {
+      const originalRequest = error.config
+
+      // skipAuth 플래그가 있거나 로그인/회원가입/토큰갱신 요청은 인터셉터 제외
+      const skipRefresh = originalRequest.skipAuth || 
+                        originalRequest.url?.includes('/login') ||
+                        originalRequest.url?.includes('/register') ||
+                        originalRequest.url?.includes('/refreshtoken')
+
+      // 401 에러이고, 재시도하지 않은 요청이며, refresh 대상인 경우
+      if (error.response?.status === 401 && !originalRequest._retry && !skipRefresh) {
+        originalRequest._retry = true
+
+        try {
+          const refreshToken = getRefreshToken()
+          if (!refreshToken) {
+            // refresh token이 없으면 로그아웃 처리
+            clearAuth()
+            window.location.href = '/login'
+            return Promise.reject(error)
+          }
+
+          // refresh token으로 새로운 access token 요청
+          const response = await axios.post<{ accessToken: string; refreshToken?: string }>(
+            `${baseURL}/refreshtoken`,
+            {},
+            {
+              headers: {
+                Authorization: `Bearer ${refreshToken}`,
+              },
+            }
+          )
+
+          const { accessToken, refreshToken: newRefreshToken } = response.data
+
+          // 새로운 토큰 저장
+          const email = getAuthEmail()
+          if (email) {
+            setAuthed(
+              { email },
+              accessToken,
+              undefined,
+              newRefreshToken || refreshToken
+            )
+          }
+
+          // 원래 요청 재시도
+          originalRequest.headers.Authorization = `Bearer ${accessToken}`
+          return client(originalRequest)
+        } catch (refreshError) {
+          // refresh token도 만료된 경우 로그아웃 처리
+          clearAuth()
+          window.location.href = '/login'
+          return Promise.reject(refreshError)
+        }
+      }
+
+      return Promise.reject(error)
+    }
+  )
+
   return client
 }
 
@@ -54,9 +119,7 @@ async function apiRequest<T>(path: string, init: ApiInit = {}): Promise<T> {
   if (!skipAuth) {
     const token = init.token ?? getAuthToken()
     if (token) {
-      // 표준(Bearer) + 일부 백엔드 레거시(AccessToken 헤더) 모두 대응
       headers.Authorization = `Bearer ${token}`
-      ;(headers as Record<string, string>)['AccessToken'] = token
     }
   }
 
@@ -67,17 +130,19 @@ async function apiRequest<T>(path: string, init: ApiInit = {}): Promise<T> {
       data: body,
       signal,
       headers,
-    })
+      skipAuth, // skipAuth 플래그를 config에 전달하여 interceptor에서 사용
+    } as any)
     return res.data
   } catch (err) {
-    if (axios.isAxiosError(err)) {
-      const message =
-        typeof err.response?.data === 'object' && err.response?.data !== null && 'message' in (err.response?.data as object)
-          ? String((err.response?.data as { message?: unknown }).message)
-          : err.message || 'API 요청에 실패했습니다.'
-      throw new Error(message)
-    }
-    throw err instanceof Error ? err : new Error('API 요청에 실패했습니다.')
+    throw err
+    // if (axios.isAxiosError(err)) {
+    //   const message =
+    //     typeof err.response?.data === 'object' && err.response?.data !== null && 'message' in (err.response?.data as object)
+    //       ? String((err.response?.data as { message?: unknown }).message)
+    //       : err.message || 'API 요청에 실패했습니다.'
+    //   throw new Error(message)
+    // }
+    // throw err instanceof Error ? err : new Error('API 요청에 실패했습니다.')
   }
 }
 

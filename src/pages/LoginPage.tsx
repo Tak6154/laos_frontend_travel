@@ -12,6 +12,7 @@ import Divider from '../components/ui/Divider'
 import { setAuthed } from '../storage/authStorage'
 import { postLogin, postRegister, } from '../services/api'
 import { useTranslation } from 'react-i18next'
+import { AxiosError } from 'axios'
 
 
 export default function LoginPage() {
@@ -97,7 +98,7 @@ export default function LoginPage() {
       if (regAccessToken) {
         completeAuthAndGo(email, 
           // username,
-           regAccessToken, registerRes.user_num, registerRes.refreshToken)
+          regAccessToken, registerRes.user_num, registerRes.refreshToken)
       } else {
         const loginRes = await postLogin({ localId: username, password: signupPassword })
         // const finalUsername = loginRes.username ?? username
@@ -107,7 +108,18 @@ export default function LoginPage() {
           accessToken, loginRes.user_num, loginRes.refreshToken)
       }
     } catch (e) {
-      setFormError(t('loginPage.errorMSG.registerFailed'))
+      const error = e as any
+      const errorMessage = error.response?.data as string;
+      switch (errorMessage) {
+        case '이미 사용 중인 ID입니다.':
+          setFormError(t('loginPage.errorMSG.idInUse'))
+          break;
+        case '이미 사용 중인 이메일입니다.':
+          setFormError(t('loginPage.errorMSG.emailInUse'))
+          break;
+        default:
+          setFormError(t('loginPage.errorMSG.registerFailed'))
+      }
     } finally {
       setIsSubmitting(false)
     }

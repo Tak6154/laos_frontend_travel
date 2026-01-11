@@ -19,7 +19,9 @@
       "loginFailed": "Login failed. Please check your username and password.",
       "registerFailed": "Sign up failed. Please try again.",
       "passwordShort": "Password must be at least 6 characters.",
-      "passwordMismatch": "Passwords do not match."
+      "passwordMismatch": "Passwords do not match.",
+      "idInUse": "This username is already in use.",
+      "emailInUse": "This email is already in use."
     },
     "registerMSG": "Sign up and start test"
   },
