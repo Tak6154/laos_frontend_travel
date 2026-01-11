@@ -14,13 +14,12 @@ import { postLogin, postRegister, } from '../services/api'
 import { useTranslation } from 'react-i18next'
 import { AxiosError } from 'axios'
 
-
 export default function LoginPage() {
   const navigate = useNavigate()
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const { t } = useTranslation()
 
-  const [loginEmail, setLoginEmail] = useState('')
+  const [loginId, setLoginId] = useState('')
   const [loginPassword, setLoginPassword] = useState('')
 
   const [signupEmail, setSignupEmail] = useState('')
@@ -33,13 +32,10 @@ export default function LoginPage() {
 
   const completeAuthAndGo = (
     email: string,
-    // username?: string,
-    accessToken?: string,
-    userNum?: string | number,
-    refreshToken?: string,
+    response: { accessToken?: string; token?: string; user_num?: string | number; refreshToken?: string }
   ) => {
-    // Persist auth info (and token if provided) before leaving the page
-    setAuthed({ email }, accessToken, userNum, refreshToken)
+    const accessToken = response.accessToken ?? response.token
+    setAuthed({ email }, accessToken, response.user_num, response.refreshToken)
     navigate('/planner', { replace: true })
   }
 
@@ -51,14 +47,13 @@ export default function LoginPage() {
     e.preventDefault()
     setFormError(null)
 
-    const email = loginEmail.trim() // localId 역할(회원가입 때 입력한 아이디/이메일)
+    const localId = loginId.trim()
     const password = loginPassword
 
     setIsSubmitting(true)
     try {
-      const res = await postLogin({ localId: email, password })
-      const accessToken = res.accessToken ?? res.token
-      completeAuthAndGo(email, accessToken, res.user_num, res.refreshToken)
+      const res = await postLogin({ localId, password })
+      completeAuthAndGo(localId, res)
     } catch (e) {
       setFormError(t('loginPage.errorMSG.loginFailed'))
     } finally {
@@ -94,23 +89,16 @@ export default function LoginPage() {
       })
 
       // 일부 백엔드는 회원가입 응답에 토큰을 주지 않으므로, 없으면 바로 로그인 시도
-      const regAccessToken = registerRes.accessToken ?? registerRes.token
-      if (regAccessToken) {
-        completeAuthAndGo(email, 
-          // username,
-          regAccessToken, registerRes.user_num, registerRes.refreshToken)
+      if (registerRes.accessToken || registerRes.token) {
+        completeAuthAndGo(email, registerRes)
       } else {
         const loginRes = await postLogin({ localId: username, password: signupPassword })
-        // const finalUsername = loginRes.username ?? username
-        const accessToken = loginRes.accessToken ?? loginRes.token
-        completeAuthAndGo(email, 
-          // finalUsername,
-          accessToken, loginRes.user_num, loginRes.refreshToken)
+        completeAuthAndGo(email, loginRes)
       }
     } catch (e) {
-      const error = e as any
-      const errorMessage = error.response?.data as string;
-      switch (errorMessage) {
+      const error = e as AxiosError
+      const errorMessage = error.response?.data as string; // 백엔드가 에러 메시지를 문자열로만 반환함
+      switch (errorMessage) { // 백엔드에서 따로 제공하는 코드가 없기때문에 메시지 문자열로 분기
         case '이미 사용 중인 ID입니다.':
           setFormError(t('loginPage.errorMSG.idInUse'))
           break;
@@ -121,7 +109,7 @@ export default function LoginPage() {
           setFormError(t('loginPage.errorMSG.registerFailed'))
       }
     } finally {
-      setIsSubmitting(false)
+      setIsSubmitting(false)  
     }
 
   }
@@ -155,12 +143,12 @@ export default function LoginPage() {
           {mode === 'login' ? (
             <form className="space-y-4" onSubmit={onSubmitLogin}>
                 <Input
-                  id="loginEmail"
+                  id="loginId"
                   type="text"
                   label={t("loginPage.id")}
                   required
-                  value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
+                  value={loginId}
+                  onChange={(e) => setLoginId(e.target.value)}
                   placeholder="your_id"
                 />
 
