@@ -34,9 +34,7 @@ export default function AuthCallbackPage() {
   useEffect(() => {
     if (immediateError) return
 
-    const provider = (sessionStorage.getItem('mt_oauth_provider') as 'google' | null) ?? 'google'
-    const redirectUri =
-      sessionStorage.getItem('mt_oauth_redirect_uri') ?? `${window.location.origin}/auth/callback`
+    const redirectUri = `${window.location.origin}/auth/callback`
 
     const finish = (profile: { email: string; username?: string }, accessToken?: string, refreshToken?: string) => {
       setAuthed({ email: profile.email }, accessToken, undefined, refreshToken)
@@ -46,7 +44,7 @@ export default function AuthCallbackPage() {
     // code를 백엔드로 보내 교환
     if (!code) return
 
-    exchangeCodeForToken({ provider, code, redirectUri })
+    exchangeCodeForToken({ code, redirectUri })
       .then((result) => {
         finish(result.profile, result.token ?? result.accessToken, result.refreshToken)
       })

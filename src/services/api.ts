@@ -135,14 +135,6 @@ async function apiRequest<T>(path: string, init: ApiInit = {}): Promise<T> {
     return res.data
   } catch (err) {
     throw err
-    // if (axios.isAxiosError(err)) {
-    //   const message =
-    //     typeof err.response?.data === 'object' && err.response?.data !== null && 'message' in (err.response?.data as object)
-    //       ? String((err.response?.data as { message?: unknown }).message)
-    //       : err.message || 'API 요청에 실패했습니다.'
-    //   throw new Error(message)
-    // }
-    // throw err instanceof Error ? err : new Error('API 요청에 실패했습니다.')
   }
 }
 

@@ -39,8 +39,8 @@ export default function LoginPage() {
     navigate('/planner', { replace: true })
   }
 
-  const onSocialLogin = (provider: 'google') => {
-    navigate(`/auth/${provider}`)
+  const onSocialLogin = () => {
+    navigate('/auth/start')
   }
 
   const onSubmitLogin = async (e: FormEvent) => {
@@ -237,7 +237,7 @@ export default function LoginPage() {
           <div className="flex flex-col gap-2">
             <Button
               type="button"
-              onClick={() => onSocialLogin('google')}
+              onClick={onSocialLogin}
               variant="outline"
               fullWidth
             >

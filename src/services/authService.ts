@@ -1,5 +1,5 @@
 import { jwtDecode } from 'jwt-decode'
-import type { OAuthProvider, AuthCallbackResult } from '../types/auth'
+import type { AuthCallbackResult } from '../types/auth'
 
 function normalizeBase(url: string | undefined): string | undefined {
   const normalized = url?.trim().replace(/\/$/, '')
@@ -51,7 +51,6 @@ export function buildGoogleAuthorizeUrl(params: {
 }
 
 export async function exchangeCodeForToken(params: {
-  provider: OAuthProvider
   code: string
   redirectUri: string
 }): Promise<AuthCallbackResult> {
@@ -88,25 +87,28 @@ export async function exchangeCodeForToken(params: {
   const data = (await res.json()) as unknown
   console.log('✅ Backend response:', data)
 
-  // 백엔드 응답 포맷이 달라도 최소한의 호환을 유지
+  // 백엔드 응답: { accessToken, refreshToken } 또는 { access_token, refresh_token }
   if (data && typeof data === 'object') {
     const d = data as Record<string, unknown>
     
-    const token = typeof d.token === 'string' ? d.token : undefined
-    const accessToken = typeof d.accessToken === 'string' ? d.accessToken : undefined
-    const refreshToken = typeof d.refreshToken === 'string' ? d.refreshToken : undefined
+    // 카멜케이스와 스네이크케이스 둘 다 지원
+    const accessToken = (typeof d.accessToken === 'string' ? d.accessToken : undefined) 
+                     ?? (typeof d.access_token === 'string' ? d.access_token : undefined)
+    const refreshToken = (typeof d.refreshToken === 'string' ? d.refreshToken : undefined)
+                      ?? (typeof d.refresh_token === 'string' ? d.refresh_token : undefined)
+
+    if (!accessToken) {
+      throw new Error('accessToken이 응답에 없습니다.')
+    }
 
     // JWT 토큰에서 이메일 추출
-    const jwtToken = accessToken ?? token
     let email = 'unknown@oauth.user'
     
-    if (jwtToken) {
-      try {
-        const decoded = jwtDecode<{ email?: string; sub?: string }>(jwtToken)
-        email = decoded.email ?? decoded.sub ?? email
-      } catch (e) {
-        console.warn('JWT 디코딩 실패:', e)
-      }
+    try {
+      const decoded = jwtDecode<{ email?: string; sub?: string }>(accessToken)
+      email = decoded.email ?? decoded.sub ?? email
+    } catch (e) {
+      console.warn('JWT 디코딩 실패:', e)
     }
 
     // 응답에 이메일이 직접 포함되어 있을 경우 우선 사용
@@ -117,7 +119,7 @@ export async function exchangeCodeForToken(params: {
 
     return {
       profile: { email },
-      token: token ?? accessToken,
+      token: accessToken,
       accessToken,
       refreshToken,
     }
