@@ -1,12 +1,4 @@
-import type { ReactNode } from 'react'
-
-export type BadgeVariant = 'default' | 'primary' | 'success' | 'warning' | 'error'
-
-export interface BadgeProps {
-  variant?: BadgeVariant
-  children: ReactNode
-  className?: string
-}
+import type { BadgeProps, BadgeVariant } from '../../types'
 
 export default function Badge({ variant = 'default', children, className = '' }: BadgeProps) {
   const baseStyles = 'inline-block rounded-full px-3 py-1 text-sm'

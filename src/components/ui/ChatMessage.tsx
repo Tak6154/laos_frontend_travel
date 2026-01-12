@@ -1,12 +1,4 @@
-import type { ReactNode } from 'react'
-
-export type MessageRole = 'system' | 'user'
-
-export interface ChatMessageProps {
-  role: MessageRole
-  children: ReactNode
-  className?: string
-}
+import type { ChatMessageProps } from '../../types'
 
 export default function ChatMessage({ role, children, className = '' }: ChatMessageProps) {
   const isSystem = role === 'system'

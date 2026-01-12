@@ -7,7 +7,7 @@ import Spinner from '../components/ui/Spinner'
 import SettingsModal from '../components/ui/SettingsModal'
 import { postQuestion } from '../services/api'
 import { getAnswers, getMbtiPersona, setPersona } from '../storage/personaStorage'
-import type { Persona } from '../types/persona'
+import type { Persona } from '../types'
 import { useTranslation } from 'react-i18next'
 function tryParseJson(raw: string): unknown | null {
   try {

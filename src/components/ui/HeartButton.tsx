@@ -1,4 +1,4 @@
-import type { MouseEventHandler } from 'react'
+import type { HeartButtonProps } from '../../types'
 
 export default function HeartButton({
   active,
@@ -6,13 +6,7 @@ export default function HeartButton({
   ariaLabel,
   title,
   disabled,
-}: {
-  active: boolean
-  onClick: MouseEventHandler<HTMLButtonElement>
-  ariaLabel: string
-  title: string
-  disabled?: boolean
-}) {
+}: HeartButtonProps) {
   return (
     <button
       type="button"

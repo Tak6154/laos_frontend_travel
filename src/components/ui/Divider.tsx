@@ -1,7 +1,4 @@
-export interface DividerProps {
-  text?: string
-  className?: string
-}
+import type { DividerProps } from '../../types'
 
 export default function Divider({ text, className = '' }: DividerProps) {
   if (text) {

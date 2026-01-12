@@ -1,6 +1,6 @@
 import { STORAGE_KEYS } from './keys'
 import { readJson, writeJson } from './storage'
-import type { StoredUser } from '../types/storage'
+import type { StoredUser } from '../types'
 
 export function getUsers(): StoredUser[] {
   return readJson<StoredUser[]>(localStorage, STORAGE_KEYS.users, [])

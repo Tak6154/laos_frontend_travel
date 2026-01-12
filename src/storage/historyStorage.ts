@@ -1,7 +1,6 @@
 import { STORAGE_KEYS } from './keys'
 import { readJson, writeJson } from './storage'
-import type { Persona } from '../types/persona'
-import type { HistoryEntry } from '../types/storage'
+import type { Persona, HistoryEntry } from '../types'
 
 export function getHistory(): HistoryEntry[] {
   return readJson<HistoryEntry[]>(localStorage, STORAGE_KEYS.history, [])

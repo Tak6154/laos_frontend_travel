@@ -1,6 +1,5 @@
 import axios, { AxiosHeaders, type AxiosInstance, type AxiosRequestHeaders } from 'axios'
-import type { Persona } from '../types/persona'
-import type { AuthResponse, OAuthTokenResponse, MbtiAnswer } from '../types/api'
+import type { Persona, AuthResponse, OAuthTokenResponse, MbtiAnswer } from '../types'
 // import { jwtDecode } from 'jwt-decode' //jwt 디코드 라이브러리
 import { getAuthToken, getRefreshToken, setAuthed, getAuthEmail, clearAuth } from '../storage/authStorage'
 
@@ -205,4 +204,19 @@ export async function logout(): Promise<void> {
 export async function deletedAccount(): Promise<void> {
   // 회원탈퇴
   await apiRequest<void>('/delete/user', { method: 'DELETE' })
+}
+
+// Generic request wrapper for other services that need raw responses
+export async function postRaw<T = unknown>(
+  path: string,
+  body?: unknown,
+  options: { baseOverride?: string; skipAuth?: boolean; headers?: Record<string, string> } = {},
+): Promise<T> {
+  return apiRequest<T>(path, {
+    method: 'POST',
+    body,
+    baseOverride: options.baseOverride,
+    skipAuth: options.skipAuth,
+    headers: options.headers,
+  })
 }

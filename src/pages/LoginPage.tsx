@@ -35,7 +35,9 @@ export default function LoginPage() {
     response: { accessToken?: string; token?: string; user_num?: string | number; refreshToken?: string }
   ) => {
     const accessToken = response.accessToken ?? response.token
-    setAuthed({ email }, accessToken, response.user_num, response.refreshToken)
+    // support snake_case refresh_token from some backends
+    const refreshToken = response.refreshToken ?? (response as any).refresh_token
+    setAuthed({ email }, accessToken, response.user_num, refreshToken)
     navigate('/planner', { replace: true })
   }
 

@@ -1,19 +1,11 @@
-export type ToggleTab<T extends string> = {
-  value: T
-  label: string
-}
+import type { ToggleTabsProps } from '../../types'
 
 export default function ToggleTabs<T extends string>({
   value,
   onChange,
   left,
   right,
-}: {
-  value: T
-  onChange: (value: T) => void
-  left: ToggleTab<T>
-  right: ToggleTab<T>
-}) {
+}: ToggleTabsProps<T>) {
   const activeClass = 'border-blue-600 bg-blue-600 text-white'
   const inactiveClass = 'border-slate-200 bg-white text-slate-700 hover:bg-blue-50'
 

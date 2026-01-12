@@ -1,5 +1,8 @@
 import { STORAGE_KEYS } from './keys'
-import type { AuthProfile } from '../types/auth'
+import type { AuthProfile } from '../types'
+
+// In-memory storage for access token (cleared on page reload)
+let inMemoryAccessToken: string | null = null
 
 export function isAuthed(): boolean {
   return Boolean(getAuthToken())
@@ -13,10 +16,10 @@ export function setAuthed(
 ) {
   sessionStorage.setItem(STORAGE_KEYS.email, profile.email.trim())
   if (accessToken) {
-    sessionStorage.setItem(STORAGE_KEYS.access_token, accessToken)
+    inMemoryAccessToken = accessToken
   }
   if (refreshToken) {
-    sessionStorage.setItem(STORAGE_KEYS.refresh_token, refreshToken)
+    localStorage.setItem(STORAGE_KEYS.refresh_token, refreshToken)
   }
   if (userNum !== undefined && userNum !== null) {
     sessionStorage.setItem(STORAGE_KEYS.user_num, String(userNum))
@@ -24,11 +27,15 @@ export function setAuthed(
 }
 
 export function getAuthToken(): string | null {
-  return sessionStorage.getItem(STORAGE_KEYS.access_token)
+  return inMemoryAccessToken
+}
+
+export function setAuthToken(token?: string | null) {
+  inMemoryAccessToken = token ?? null
 }
 
 export function getRefreshToken(): string | null {
-  return sessionStorage.getItem(STORAGE_KEYS.refresh_token)
+  return localStorage.getItem(STORAGE_KEYS.refresh_token)
 }
 
 export function getAuthUserNum(): string | null {
@@ -49,6 +56,6 @@ export function getAuthEmail(): string | null {
 export function clearAuth() { //로그아웃
   sessionStorage.removeItem(STORAGE_KEYS.email)
   sessionStorage.removeItem(STORAGE_KEYS.user_num)
-  sessionStorage.removeItem(STORAGE_KEYS.access_token)
-  sessionStorage.removeItem(STORAGE_KEYS.refresh_token)
+  inMemoryAccessToken = null
+  localStorage.removeItem(STORAGE_KEYS.refresh_token)
 }

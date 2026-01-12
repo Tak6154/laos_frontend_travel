@@ -1,11 +1,8 @@
-import type { ReactNode } from 'react'
+import type { CardProps } from '../../types'
 
 export default function Card({
   children,
   className,
-}: {
-  children: ReactNode
-  className?: string
-}) {
+}: CardProps) {
   return <div className={`rounded-2xl bg-white p-6 shadow-lg ${className ?? ''}`}>{children}</div>
 }

@@ -1,12 +1,4 @@
-import type { ReactNode } from 'react'
-
-export type AlertType = 'success' | 'error' | 'warning' | 'info'
-
-export interface AlertProps {
-  type?: AlertType
-  children: ReactNode
-  className?: string
-}
+import type { AlertProps, AlertType } from '../../types'
 
 export default function Alert({ type = 'info', children, className = '' }: AlertProps) {
   const baseStyles = 'rounded-2xl border-2 px-4 py-3 text-sm'

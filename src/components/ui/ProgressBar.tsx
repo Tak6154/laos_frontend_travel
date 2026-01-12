@@ -1,8 +1,6 @@
-export default function ProgressBar({
-  percent,
-}: {
-  percent: number
-}) {
+import type { ProgressBarProps } from '../../types'
+
+export default function ProgressBar({ percent }: ProgressBarProps) {
   const safe = Math.min(100, Math.max(0, percent))
   return (
     <div className="h-2 w-full rounded-full bg-slate-200">
