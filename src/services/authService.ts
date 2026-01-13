@@ -1,5 +1,5 @@
 import { jwtDecode } from 'jwt-decode'
-import type { AuthCallbackResult } from '../types'
+import type { AuthCallbackResult } from '../types/all'
 import { getRefreshToken, setAuthed, clearAuth, getAuthEmail } from '../storage/authStorage'
 import { postRaw } from './api'
 

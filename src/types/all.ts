@@ -26,6 +26,7 @@ export type MbtiAnswer = {
 }
 
 export type AuthProfile = {
+  
   email: string
   username?: string
 }

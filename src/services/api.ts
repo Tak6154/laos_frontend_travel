@@ -1,5 +1,5 @@
 import axios, { AxiosHeaders, type AxiosInstance, type AxiosRequestHeaders } from 'axios'
-import type { Persona, AuthResponse, OAuthTokenResponse, MbtiAnswer } from '../types'
+import type { Persona, AuthResponse, OAuthTokenResponse, MbtiAnswer } from '../types/all'
 // import { jwtDecode } from 'jwt-decode' //jwt 디코드 라이브러리
 import { getAuthToken, getRefreshToken, setAuthed, getAuthEmail, clearAuth } from '../storage/authStorage'
 

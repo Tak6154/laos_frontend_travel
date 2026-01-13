@@ -1,8 +1,5 @@
-import { postPersonaAnalysis, } from './api'
-import type { Persona } from '../types'
-import type { MbtiAnswer } from '../types'
-
-export type { Destination, ItineraryDay, ItineraryItem, Persona } from '../types'
+import { postPersonaAnalysis } from './api'
+import type { Persona, MbtiAnswer } from '../types/all'
 
 export async function analyzePersonaAsync(answers: number[], _prompt?: string): Promise<Persona> {
   const mappedAnswers: MbtiAnswer[] = answers.map((answer, idx) => ({
