@@ -1,4 +1,4 @@
-import type { ProgressBarProps } from '../../types'
+import type { ProgressBarProps } from '../../types/all'
 
 export default function ProgressBar({ percent }: ProgressBarProps) {
   const safe = Math.min(100, Math.max(0, percent))

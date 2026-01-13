@@ -1,4 +1,4 @@
-import type { AlertProps, AlertType } from '../../types'
+import type { AlertProps, AlertType } from '../../types/all'
 
 export default function Alert({ type = 'info', children, className = '' }: AlertProps) {
   const baseStyles = 'rounded-2xl border-2 px-4 py-3 text-sm'

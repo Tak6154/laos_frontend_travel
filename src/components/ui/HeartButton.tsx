@@ -1,4 +1,4 @@
-import type { HeartButtonProps } from '../../types'
+import type { HeartButtonProps } from '../../types/all'
 
 export default function HeartButton({
   active,

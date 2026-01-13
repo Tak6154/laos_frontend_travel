@@ -1,4 +1,4 @@
-import type { BadgeProps, BadgeVariant } from '../../types'
+import type { BadgeProps, BadgeVariant } from '../../types/all'
 
 export default function Badge({ variant = 'default', children, className = '' }: BadgeProps) {
   const baseStyles = 'inline-block rounded-full px-3 py-1 text-sm'

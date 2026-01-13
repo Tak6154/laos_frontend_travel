@@ -1,4 +1,4 @@
-import type { ToggleTabsProps } from '../../types'
+import type { ToggleTabsProps } from '../../types/all'
 
 export default function ToggleTabs<T extends string>({
   value,

@@ -1,4 +1,4 @@
-import type { DividerProps } from '../../types'
+import type { DividerProps } from '../../types/all'
 
 export default function Divider({ text, className = '' }: DividerProps) {
   if (text) {

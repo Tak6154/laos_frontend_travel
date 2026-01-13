@@ -1,4 +1,4 @@
-import type { PageShellProps } from '../../types'
+import type { PageShellProps } from '../../types/all'
 
 export default function PageShell({
   children,

@@ -1,4 +1,4 @@
-import type { ChatMessageProps } from '../../types'
+import type { ChatMessageProps } from '../../types/all'
 
 export default function ChatMessage({ role, children, className = '' }: ChatMessageProps) {
   const isSystem = role === 'system'

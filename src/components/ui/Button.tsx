@@ -1,4 +1,4 @@
-import type { ButtonProps, ButtonVariant, ButtonSize } from '../../types'
+import type { ButtonProps, ButtonVariant, ButtonSize } from '../../types/all'
 
 export default function Button({
   variant = 'primary',

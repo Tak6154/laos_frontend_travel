@@ -1,4 +1,4 @@
-import type { InputProps } from '../../types'
+import type { InputProps } from '../../types/all'
 
 export default function Input({
   label,
