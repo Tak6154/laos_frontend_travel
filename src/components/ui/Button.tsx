@@ -7,6 +7,7 @@ export default function Button({
   className = '',
   children,
   disabled,
+  type,
   ...props
 }: ButtonProps) {
   const baseStyles = 'rounded-2xl font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
@@ -38,6 +39,7 @@ export default function Button({
   
   return (
     <button
+      type={type ?? 'button'}
       className={combinedClassName}
       disabled={disabled}
       {...props}

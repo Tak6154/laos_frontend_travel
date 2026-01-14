@@ -36,8 +36,8 @@ export default function AuthCallbackPage() {
 
     const redirectUri = `${window.location.origin}/auth/callback`
 
-    const finish = (profile: { email: string; username?: string }, accessToken?: string, refreshToken?: string) => {
-      setAuthed({ email: profile.email }, accessToken, undefined, refreshToken)
+    const finish = (accessToken?: string, refreshToken?: string) => {
+      setAuthed(accessToken, refreshToken)
       navigate('/planner', { replace: true })
     }
 
@@ -46,7 +46,7 @@ export default function AuthCallbackPage() {
 
     exchangeCodeForToken({ code, redirectUri })
       .then((result) => {
-        finish(result.profile, result.token ?? result.accessToken, result.refreshToken)
+        finish(result.accessToken, result.refreshToken)
       })
       .catch((e: unknown) => {
         setError(e instanceof Error ? e.message : '소셜 로그인에 실패했습니다.')

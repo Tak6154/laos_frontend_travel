@@ -1,7 +1,7 @@
 import axios, { AxiosHeaders, type AxiosInstance, type AxiosRequestHeaders } from 'axios'
 import type { Persona, AuthResponse, OAuthTokenResponse, MbtiAnswer } from '../types/all'
 // import { jwtDecode } from 'jwt-decode' //jwt 디코드 라이브러리
-import { getAuthToken, getRefreshToken, setAuthed, getAuthEmail, clearAuth } from '../storage/authStorage'
+import { getAuthToken, getRefreshToken, setAuthed, clearAuth } from '../storage/authStorage'
 
 type ApiInit = {
   method?: 'GET' | 'POST' | 'DELETE'
@@ -37,63 +37,68 @@ function createClient(baseURL: string): AxiosInstance {
     withCredentials: true,
     headers: { 'Content-Type': 'application/json' },
   })
-
   // Response interceptor: 401 에러 시 refresh token으로 access token 갱신
+  // 중복 refresh 요청을 직렬화하기 위해 단일 refreshPromise를 사용
+  let refreshPromise: Promise<string | null> | null = null
+
   client.interceptors.response.use(
     (response) => response,
     async (error) => {
-      const originalRequest = error.config
+      const originalRequest = error.config as any
 
       // skipAuth 플래그가 있거나 로그인/회원가입/토큰갱신 요청은 인터셉터 제외
-      const skipRefresh = originalRequest.skipAuth || 
-                        originalRequest.url?.includes('/login') ||
-                        originalRequest.url?.includes('/register') ||
-                        originalRequest.url?.includes('/refreshtoken')
+      const skipRefresh = originalRequest.skipAuth ||
+        originalRequest.url?.includes('/login') ||
+        originalRequest.url?.includes('/register') ||
+        originalRequest.url?.includes('/refreshtoken')
 
       // 401 에러이고, 재시도하지 않은 요청이며, refresh 대상인 경우
       if (error.response?.status === 401 && !originalRequest._retry && !skipRefresh) {
         originalRequest._retry = true
 
         try {
-          const refreshToken = getRefreshToken()
-          if (!refreshToken) {
-            // refresh token이 없으면 로그아웃 처리
-            clearAuth()
-            window.location.href = '/login'
-            return Promise.reject(error)
+          if (!refreshPromise) {
+            refreshPromise = (async () => {
+              const refreshToken = getRefreshToken()
+              if (!refreshToken) {
+                throw new Error('no_refresh_token')
+              }
+
+              const response = await axios.post<{ accessToken: string; refreshToken?: string }>(
+                `${baseURL}/refreshtoken`,
+                {},
+                {
+                  headers: {
+                    Authorization: `Bearer ${refreshToken}`,
+                  },
+                }
+              )
+
+              const { accessToken, refreshToken: newRefreshToken } = response.data
+
+              const email = getAuthEmail()
+              if (email) {
+                setAuthed({ email }, accessToken, undefined, newRefreshToken || refreshToken)
+              }
+
+              return accessToken ?? null
+            })().catch((e) => {
+              // refresh 실패 시 인증 초기화 및 리다이렉트
+              clearAuth()
+              window.location.href = '/login'
+              throw e
+            }).finally(() => {
+              refreshPromise = null
+            })
           }
 
-          // refresh token으로 새로운 access token 요청
-          const response = await axios.post<{ accessToken: string; refreshToken?: string }>(
-            `${baseURL}/refreshtoken`,
-            {},
-            {
-              headers: {
-                Authorization: `Bearer ${refreshToken}`,
-              },
-            }
-          )
+          const accessToken = await refreshPromise
+          if (!accessToken) return Promise.reject(error)
 
-          const { accessToken, refreshToken: newRefreshToken } = response.data
-
-          // 새로운 토큰 저장
-          const email = getAuthEmail()
-          if (email) {
-            setAuthed(
-              { email },
-              accessToken,
-              undefined,
-              newRefreshToken || refreshToken
-            )
-          }
-
-          // 원래 요청 재시도
+          originalRequest.headers = originalRequest.headers || {}
           originalRequest.headers.Authorization = `Bearer ${accessToken}`
           return client(originalRequest)
         } catch (refreshError) {
-          // refresh token도 만료된 경우 로그아웃 처리
-          clearAuth()
-          window.location.href = '/login'
           return Promise.reject(refreshError)
         }
       }

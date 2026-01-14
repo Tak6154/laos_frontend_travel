@@ -2,7 +2,7 @@
 
 import type { ReactNode, MouseEventHandler } from 'react'
 
-export type AuthResponse = {
+export type AuthResponse = { //google login response type
   status?: number
   message?: string
   token?: string
@@ -13,26 +13,20 @@ export type AuthResponse = {
   user_num?: string | number
 }
 
-export type OAuthTokenResponse = {
+export type OAuthTokenResponse = { // OAuth token response type
   access_token?: string
   refresh_token?: string
   expires_in?: number
   token_type?: string
 }
 
-export type MbtiAnswer = {
+export type MbtiAnswer = { // for MBTI questionnaire answers 
   questionId: number
   answer: 0 | 1
 }
 
-export type AuthProfile = {
-  
-  email: string
-  username?: string
-}
 
-export type AuthCallbackResult = {
-  profile: AuthProfile
+export type AuthCallbackResult = { 
   token?: string
   accessToken?: string
   refreshToken?: string
