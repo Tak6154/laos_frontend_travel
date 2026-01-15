@@ -1,4 +1,4 @@
-import type { Question } from './types'
+import type { Question } from './types/all'
 
 export const getQuestions = (t: (key: string) => string): Question[] => [ //성향 테스트 질문지
   { 

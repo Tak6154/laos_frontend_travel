@@ -1,5 +1,11 @@
+// 파일: src/components/ui/HeartButton.tsx
+// 설명: 좋아요(하트) 버튼 컴포넌트입니다.
 import type { HeartButtonProps } from '../../types/all'
 
+/**
+ * 좋아요(하트) 버튼 컴포넌트
+ * @param props HeartButtonProps
+ */
 export default function HeartButton({
   active,
   onClick,

@@ -1,5 +1,11 @@
+// 파일: src/components/ui/ChatMessage.tsx
+// 설명: 채팅 메시지를 출력하는 컴포넌트입니다.
 import type { ChatMessageProps } from '../../types/all'
 
+/**
+ * 채팅 메시지 출력 컴포넌트
+ * @param props ChatMessageProps
+ */
 export default function ChatMessage({ role, children, className = '' }: ChatMessageProps) {
   const isSystem = role === 'system'
   

@@ -2,6 +2,12 @@ import { STORAGE_KEYS } from './keys'
 import { writeJson } from './storage'
 import type { Persona } from '../types/all'
 
+// Persona storage helpers
+// - 세션 범위(sessionStorage)에 MBTI/추천 데이터와 임시 답변을 저장합니다.
+// - 저장/복원 시 JSON 직렬화/역직렬화를 수행하며, 파싱 실패는 null을 반환하도록 안전하게 처리합니다.
+// - `getMbtiPersona`는 저장된 객체가 최소한 `keyword` 필드를 포함하는지 확인하여
+//   MBTI 기반 데이터인지 판별합니다.
+
 export function getPersona(): Persona | null {
   const raw = sessionStorage.getItem(STORAGE_KEYS.persona)
   if (!raw) return null
@@ -17,40 +23,21 @@ export function setPersona(persona: Persona) {
 }
 
 export function getMbtiPersona(): Persona | null {
-  const raw = sessionStorage.getItem(STORAGE_KEYS.mbti_persona)
-  console.log('getMbtiPersona raw:', raw)
+  const raw = sessionStorage.getItem(STORAGE_KEYS.mbtiPersona)
   if (!raw) return null
   try {
     const parsed = JSON.parse(raw) as unknown
-    // 정상 객체라면 그대로 반환
     if (parsed && typeof parsed === 'object' && 'keyword' in (parsed as Record<string, unknown>)) {
       return parsed as Persona
     }
-    // 단순 문자열(예: "ESTJ")이면 최소 구조로 감싸서 반환
-    if (typeof parsed === 'string') {
-      return {
-        keyword: parsed,
-        tags: [],
-        description: '',
-        destinations: [],
-        itinerary: [],
-      }
-    }
     return null
   } catch {
-    // JSON 파싱이 안 되고 raw 문자열만 있는 경우도 처리
-    return {
-      keyword: raw,
-      tags: [],
-      description: '',
-      destinations: [],
-      itinerary: [],
-    }
+    return null
   }
 }
 
 export function setMbtiPersona(persona: Persona) {
-  writeJson(sessionStorage, STORAGE_KEYS.mbti_persona, persona)
+  writeJson(sessionStorage, STORAGE_KEYS.mbtiPersona, persona)
 }
 
 export function clearPersona() {
@@ -58,7 +45,7 @@ export function clearPersona() {
 }
 
 export function clearMbtiPersona() {
-  sessionStorage.removeItem(STORAGE_KEYS.mbti_persona)
+  sessionStorage.removeItem(STORAGE_KEYS.mbtiPersona)
 }
 
 export function setAnswers(answers: number[]) {

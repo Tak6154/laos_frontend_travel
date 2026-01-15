@@ -1,3 +1,6 @@
+// 파일: src/services/authService.ts
+// 설명: 인증 관련 유틸리티와 OAuth 토큰 교환/세션 복원 함수를 제공합니다.
+// 주요 기능: OAuth state 생성, Google 인가 URL 생성, 인가 코드 -> 토큰 교환, refresh token 기반 세션 복원
 import type { AuthCallbackResult } from '../types/all'
 import { getRefreshToken, setAuthed, clearAuth } from '../storage/authStorage'
 import { postRaw } from './api'
@@ -27,6 +30,11 @@ function base64UrlEncode(bytes: Uint8Array): string {
  * OAuth 요청 시 CSRF 공격을 방지하기 위한 state 값을 생성합니다.
  * 암호화된 랜덤 바이트를 생성하여 예측 불가능한 문자열을 만듭니다.
  */
+/**
+ * OAuth 요청에서 사용할 CSRF 방지용 state 값을 생성합니다.
+ * - 반환값은 URL 안전한 Base64URL 포맷의 임의 문자열입니다.
+ * - 호출자는 이 값을 세션/스토리지에 저장하고 콜백에서 검증해야 합니다.
+ */
 export function createOAuthState(): string {
   const bytes = new Uint8Array(16)
   crypto.getRandomValues(bytes) // 보안상 안전한 난수 생성
@@ -40,6 +48,14 @@ export function createOAuthState(): string {
  * @param params.redirectUri - 로그인 후 돌아올 콜백 URI
  * @param params.state - CSRF 방지를 위해 생성한 랜덤 문자열
  * @param params.scope - 요청할 권한 범위 (기본값: openid email profile)
+ */
+/**
+ * Google OAuth 인가(Authorize) URL을 생성합니다.
+ * @param params.clientId Google Client ID
+ * @param params.redirectUri 인증 완료 후 돌아올 콜백 URI
+ * @param params.state CSRF 방지용 state 값
+ * @param params.scope 요청할 권한 범위(기본: openid email profile)
+ * @returns 완성된 Google 인가 URL 문자열
  */
 export function buildGoogleAuthorizeUrl(params: {
   clientId: string
@@ -65,6 +81,13 @@ export function buildGoogleAuthorizeUrl(params: {
  * Google 로그인 후 전달받은 code를 백엔드로 보내 Access/Refresh 토큰으로 교환합니다.
  * * @param params.code - Google로부터 받은 인가 코드
  * @param params.redirectUri - Google 로그인 요청 시 사용했던 리다이렉트 URI (검증용)
+ */
+/**
+ * 인가 코드(code)를 백엔드로 전송하여 Access/Refresh 토큰으로 교환합니다.
+ * - 백엔드에서 토큰을 발급/보관하는 방식일 때 사용합니다 (클라이언트는 시크릿을 보관하지 않음).
+ * @param params.code Google로부터 받은 인가 코드
+ * @param params.redirectUri 로그인 시 사용한 redirect URI (검증용)
+ * @returns {accessToken, refreshToken}
  */
 export async function exchangeCodeForToken(params: {
   code: string
@@ -98,6 +121,11 @@ export async function exchangeCodeForToken(params: {
  * 유효한 Refresh Token이 있다면 새로운 Access Token을 발급받아 로그인 상태를 유지합니다.
  * * @returns {Promise<boolean>} 세션 복원 성공 여부
  */
+/**
+ * 앱 시작 시 저장된 refresh token을 이용해 세션을 복원합니다.
+ * - 성공 시 메모리에 access token을 설정하고 true를 반환합니다.
+ * - 실패(토큰 없음/만료/네트워크 오류) 시 false를 반환하고 인증 상태를 초기화합니다.
+ */
 export async function restoreSession(): Promise<boolean> {
   try {
     const refreshToken = getRefreshToken()
@@ -126,7 +154,7 @@ export async function restoreSession(): Promise<boolean> {
     setAuthed(accessToken, newRefresh)
     return true
 
-  } catch (e) {
+  } catch {
     // 토큰 만료, 네트워크 오류 등으로 갱신 실패 시 로그아웃 처리
     clearAuth()
     return false
@@ -135,6 +163,10 @@ export async function restoreSession(): Promise<boolean> {
 
 /**
  * API 응답 객체에서 accessToken과 refreshToken을 안전하게 추출하는 헬퍼 함수
+ */
+/**
+ * API 응답 객체에서 accessToken과 refreshToken을 안전하게 추출합니다.
+ * - 입력은 런타임에서 불특정한 형식일 수 있으므로 타입 검사를 수행합니다.
  */
 function extractTokens(data: Record<string, unknown>): { accessToken?: string; refreshToken?: string } {
   const accessToken = typeof data.accessToken === 'string' ? data.accessToken : undefined

@@ -1,3 +1,5 @@
+// 파일: src/App.tsx
+// 설명: 애플리케이션의 최상위 레이아웃/라우팅 컨테이너입니다.
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AuthCallbackPage from './pages/AuthCallbackPage'
 import AuthStartPage from './pages/AuthStartPage'

@@ -1,3 +1,5 @@
+// 파일: src/components/ui/SettingsModal.tsx
+// 설명: 사용자 설정(언어 등)을 변경하는 모달을 제공합니다.
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -9,6 +11,10 @@ import { logout, deletedAccount } from '../../services/api'
 import { clearAuth } from '../../storage/authStorage'
 import { clearAnswers, clearMbtiPersona, clearPersona } from '../../storage/personaStorage'
 
+/**
+ * 설정 모달 컴포넌트
+ * - 언어 변경, 로그아웃/회원탈퇴 기능을 제공합니다.
+ */
 export default function SettingsModal() {
   const { t, i18n } = useTranslation()
   const location = useLocation()

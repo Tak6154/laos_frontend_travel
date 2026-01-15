@@ -1,5 +1,11 @@
+// 파일: src/components/ui/Alert.tsx
+// 설명: 알림(성공/오류 등)을 표시하는 컴포넌트입니다.
 import type { AlertProps, AlertType } from '../../types/all'
 
+/**
+ * 알림(Toast/Alert) 컴포넌트
+ * @param props AlertProps
+ */
 export default function Alert({ type = 'info', children, className = '' }: AlertProps) {
   const baseStyles = 'rounded-2xl border-2 px-4 py-3 text-sm'
   

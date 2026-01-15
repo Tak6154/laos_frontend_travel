@@ -1,3 +1,5 @@
+// 파일: src/pages/PlannerPage.tsx
+// 설명: 사용자의 MBTI 질문을 보여주고 페르소나 분석을 트리거하는 페이지입니다.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getQuestions } from '../questions'
@@ -18,10 +20,20 @@ type Message = {
   options?: string[]
 }
 
+// PlannerPage: 사용자에게 MBTI 관련 문항을 순차적으로 제시하고 응답을 모아
+// - 모든 답변이 모이면 `analyzePersonaAsync`로 MBTI 기반 페르소나를 미리 생성
+// - 생성된 페르소나는 세션에 저장되고 후속 질문 페이지로 라우팅됩니다
+// 주요 주의점: 질문 수(totalSteps)와 메시지 흐름(step 관리)에 따른 경계 조건을 신경써야 합니다.
+
 function makeId(prefix: string) {
   return `${prefix}_${Math.random().toString(16).slice(2)}`
 }
 
+/**
+ * 플래너(질문) 페이지
+ * - 사용자에게 MBTI 문항을 제시하고 응답을 수집합니다.
+ * - 모든 응답이 완료되면 페르소나 분석을 요청합니다.
+ */
 export default function PlannerPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()

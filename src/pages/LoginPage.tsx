@@ -1,3 +1,5 @@
+// 파일: src/pages/LoginPage.tsx
+// 설명: 로컬 로그인 및 회원가입 화면을 렌더링하고 인증 흐름을 시작/완료합니다.
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -12,8 +14,18 @@ import Divider from '../components/ui/Divider'
 import { setAuthed } from '../storage/authStorage'
 import { postLogin, postRegister, } from '../services/api'
 import { useTranslation } from 'react-i18next'
-import { AxiosError } from 'axios'
 
+// LoginPage: 로컬 로그인 / 회원가입 및 소셜 시작점
+// - 로컬 로그인: `/login` 엔드포인트 호출 (accessToken 응답 시 세션 설정)
+// - 회원가입: `/register` 호출 후 토큰 미지급 시 자동 로그인 시도
+// - 소셜 로그인 버튼은 OAuth 시작 페이지(`/auth/start`)로 라우팅합니다.
+// 주의: `completeAuthAndGo`는 응답의 다양한 토큰 키(accessToken|token, refreshToken|refreshtoken)를 지원합니다.
+
+/**
+ * 로그인 및 회원가입 페이지 컴포넌트
+ * - 로컬 로그인/회원가입 폼을 렌더링하고 서버와 통신합니다.
+ * - 소셜 로그인 시작은 `/auth/start`로 라우팅합니다.
+ */
 export default function LoginPage() {
   const navigate = useNavigate()
   const [mode, setMode] = useState<'login' | 'signup'>('login')
@@ -31,13 +43,13 @@ export default function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const completeAuthAndGo = (
-    email: string,
-    response: { accessToken?: string; token?: string; user_num?: string | number; refreshToken?: string }
+    _email: string,
+    response: { accessToken?: string; token?: string; userNum?: string | number; refreshToken?: string }
   ) => {
     const accessToken = response.accessToken ?? response.token
-    // support snake_case refresh_token from some backends
-    const refreshToken = response.refreshToken ?? (response as any).refresh_token
-    setAuthed({ email }, accessToken, response.user_num, refreshToken)
+    // support snake_case refreshtoken from some backends
+    const refreshToken = response.refreshToken ?? ((response as unknown as Record<string, unknown>)['refreshtoken'] as string | undefined)
+    setAuthed(accessToken, refreshToken)
     navigate('/planner', { replace: true })
   }
 
@@ -57,7 +69,8 @@ export default function LoginPage() {
       const res = await postLogin({ localId, password })
       completeAuthAndGo(localId, res)
     } catch (e) {
-      setFormError(t('loginPage.errorMSG.loginFailed'))
+      const msg = e instanceof Error ? e.message : String(e)
+      setFormError(msg || '로그인 중 오류가 발생했습니다.')
     } finally {
       setIsSubmitting(false)
     }
@@ -98,17 +111,14 @@ export default function LoginPage() {
         completeAuthAndGo(email, loginRes)
       }
     } catch (e) {
-      const error = e as AxiosError
-      const errorMessage = error.response?.data as string; // 백엔드가 에러 메시지를 문자열로만 반환함
-      switch (errorMessage) { // 백엔드에서 따로 제공하는 코드가 없기때문에 메시지 문자열로 분기
-        case '이미 사용 중인 ID입니다.':
-          setFormError(t('loginPage.errorMSG.idInUse'))
-          break;
-        case '이미 사용 중인 이메일입니다.':
-          setFormError(t('loginPage.errorMSG.emailInUse'))
-          break;
-        default:
-          setFormError(t('loginPage.errorMSG.registerFailed'))
+      const msg = e instanceof Error ? e.message : String(e)
+      // Match error messages from backend
+      if (typeof msg === 'string' && msg.includes('이미 사용 중인 ID')) {
+        setFormError(t('loginPage.errorMSG.idInUse'))
+      } else if (typeof msg === 'string' && msg.includes('이미 사용 중인 이메일')) {
+        setFormError(t('loginPage.errorMSG.emailInUse'))
+      } else {
+        setFormError(msg || '로그인 중 오류가 발생했습니다.')
       }
     } finally {
       setIsSubmitting(false)  

@@ -1,3 +1,5 @@
+// 파일: src/pages/ResultPage.tsx
+// 설명: 분석된 페르소나 결과를 보여주는 페이지입니다.
 import { useMemo } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import PageShell from '../components/layout/PageShell'
@@ -10,6 +12,9 @@ import { useTranslation } from 'react-i18next'
 
 
 export default function ResultPage() {
+  // ResultPage: 세션에 저장된 `persona`/`mbtiPersona`를 렌더링합니다.
+  // - `persona`가 없으면 플래너로 리다이렉트합니다.
+  // - 추천 항목(recommendations)이 있으면 목록으로 표시합니다.
   const { t } = useTranslation();
   const persona = useMemo(() => getPersona(), [])
   const mbtiPersona = useMemo(() => getMbtiPersona(), [])

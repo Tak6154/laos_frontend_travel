@@ -1,5 +1,11 @@
+// 파일: src/components/ui/ProgressBar.tsx
+// 설명: 진행률 바 컴포넌트입니다.
 import type { ProgressBarProps } from '../../types/all'
 
+/**
+ * 진행률 표시 컴포넌트
+ * @param percent 진행률(0-100)
+ */
 export default function ProgressBar({ percent }: ProgressBarProps) {
   const safe = Math.min(100, Math.max(0, percent))
   return (

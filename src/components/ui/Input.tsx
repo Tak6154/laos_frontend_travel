@@ -1,5 +1,12 @@
+// 파일: src/components/ui/Input.tsx
+// 설명: 재사용 가능한 입력 컴포넌트입니다.
 import type { InputProps } from '../../types/all'
+import { useId } from 'react'
 
+/**
+ * 입력 컴포넌트
+ * @param props InputProps (label, error, helperText 등)
+ */
 export default function Input({
   label,
   error,
@@ -8,7 +15,8 @@ export default function Input({
   className = '',
   ...props
 }: InputProps) {
-  const inputId = id || `input-${Math.random().toString(36).slice(2, 9)}`
+  const generatedId = useId()
+  const inputId = id ?? `input-${generatedId}`
   
   const baseStyles = 'w-full rounded-2xl border-2 bg-white px-4 py-3 outline-none transition-colors'
   const normalStyles = 'border-slate-200 text-slate-900 focus:border-blue-500'

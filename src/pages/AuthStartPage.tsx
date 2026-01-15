@@ -1,9 +1,15 @@
+// 파일: src/pages/AuthStartPage.tsx
+// 설명: 소셜(OAuth) 로그인 시작 시 구글 인가 URL로 리다이렉트합니다.
 import { useEffect } from 'react'
 import { buildGoogleAuthorizeUrl, createOAuthState } from '../services/authService'
 import PageShell from '../components/layout/PageShell'
 import Card from '../components/ui/Card'
 import Spinner from '../components/ui/Spinner'
 
+/**
+ * OAuth 시작 페이지
+ * - 구글 인가 URL을 생성하고 사용자를 해당 URL로 리다이렉트합니다.
+ */
 export default function AuthStartPage() {
   useEffect(() => {
     const clientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim()

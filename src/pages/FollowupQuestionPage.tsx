@@ -1,4 +1,5 @@
-import type { FormEvent } from 'react'
+import type { FormEvent } from 'react'// 파일: src/pages/FollowupQuestionPage.tsx
+// 설명: 추가 질문을 받아 사용자 입력을 처리하는 페이지입니다.
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PageShell from '../components/layout/PageShell'
@@ -7,63 +8,66 @@ import Spinner from '../components/ui/Spinner'
 import SettingsModal from '../components/ui/SettingsModal'
 import { postQuestion } from '../services/api'
 import { getAnswers, getMbtiPersona, setPersona } from '../storage/personaStorage'
-import type { Persona } from '../types'
+import type { Persona } from '../types/all'
 import { useTranslation } from 'react-i18next'
-function tryParseJson(raw: string): unknown | null {
-  try {
-    return JSON.parse(raw)
-  } catch {
-    return null
-  }
-}
+
+// FollowupQuestionPage: 사용자가 자연어로 추가 요청(후속 질문)을 입력하면
+// - `/question` 엔드포인트에 프롬프트를 보내고 응답(content)에 포함된 JSON 문자열을 파싱하여
+//   추천(Persona) 객체를 구성합니다.
+// - 응답 형식에 대한 강한 가정(snake_case keys, content에 JSON 문자열 포함)이 있으므로
+//   백엔드 응답 스키마가 달라지면 `normalizeQuestionResponse`를 수정해야 합니다.
 
 function normalizeQuestionResponse(data: unknown): Persona {
-  if (Array.isArray(data)) {
-    const recommendations = data.map((item, idx) => {
-      const destination = typeof item === 'object' && item
-        ? String((item as { travel_destination?: unknown; 여행지?: unknown }).travel_destination ??
-            (item as { 여행지?: unknown }).여행지 ?? '').trim()
-        : ''
-      const reason = typeof item === 'object' && item
-        ? String((item as { recommend_reason?: unknown; 추천이유?: unknown }).recommend_reason ??
-            (item as { 추천이유?: unknown }).추천이유 ?? '').trim()
-        : ''
+  // 1. 최상위 데이터가 객체이며, 'content' 속성이 문자열인지 엄격하게 검증
+  if (
+    !data || 
+    typeof data !== 'object' || 
+    !('content' in data) || 
+    typeof (data as Record<string, unknown>).content !== 'string'
+  ) {
+    throw new Error('API 응답 형식이 올바르지 않습니다. ({ "content": "..." } 형식이 필요합니다.)')
+  }
 
-      const title = destination || `추천 ${idx + 1}`
-      return {
-        id: `${idx + 1}-${title}`.replace(/\s+/g, '-'),
-        rank: String(idx + 1),
-        title,
-        reason,
-      }
-    })
+  const contentString = (data as Record<string, unknown>).content as string
+  let items: unknown[]
+
+  // 2. content 내부의 문자열을 JSON 파싱
+  try {
+    items = JSON.parse(contentString)
+  } catch {
+    throw new Error('content 내부의 JSON 문자열을 파싱할 수 없습니다.')
+  }
+
+  // 3. 파싱 결과가 배열인지 확인
+  if (!Array.isArray(items)) {
+    throw new Error('content 파싱 결과가 배열 형식이 아닙니다.')
+  }
+
+  // 4. 내부 데이터 매핑 (snake_case 키값인 travel_destination, recommend_reason 만 처리)
+  const recommendations = items.map((item, idx) => {
+    const obj = (item as Record<string, unknown>) ?? {}
+
+    // 다른 키(camelCase 등) 검사 로직을 제거하고 지정된 키만 확인
+    const destination = typeof obj.travel_destination === 'string' ? obj.travel_destination : ''
+    const reason = typeof obj.recommend_reason === 'string' ? obj.recommend_reason : ''
+
+    // 제목이 비어있을 경우 예외 처리
+    const title = destination || `추천 ${idx + 1}`
 
     return {
-      keyword: '추천 결과',
-      tags: [],
-      description: '아래 추천 여행지를 확인하세요.',
-      destinations: [],
-      itinerary: [],
-      recommendations,
+      id: `${idx + 1}-${title}`.replace(/\s+/g, '-'),
+      rank: String(idx + 1),
+      title,
+      reason,
     }
-  }
+  })
 
-  // content 래핑 문자열인 경우: 문자열을 JSON으로 파싱 후 재시도
-  if (data && typeof data === 'object' && 'content' in data) {
-    const content = (data as { content?: unknown }).content
-    if (typeof content === 'string') {
-      const embedded = tryParseJson(content)
-      if (embedded) return normalizeQuestionResponse(embedded)
-    }
+  return {
+    keyword: '추천 결과',
+    tags: [],
+    description: '아래 추천 여행지를 확인하세요.',
+    recommendations,
   }
-
-  // 순수 문자열로 온 경우 JSON 파싱 시도
-  if (typeof data === 'string') {
-    const embedded = tryParseJson(data)
-    if (embedded) return normalizeQuestionResponse(embedded)
-  }
-
-  throw new Error('추천 결과를 해석할 수 없습니다. (배열 형태 필요)')
 }
 
 export default function FollowupQuestionPage() {

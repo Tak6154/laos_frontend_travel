@@ -2,6 +2,10 @@
 
 import type { ReactNode, MouseEventHandler } from 'react'
 
+/**
+ * 로그인 / 회원가입 엔드포인트에서 반환하는 응답 타입
+ * - 일부 백엔드는 `token` 키를 사용하고, 일부는 `accessToken`을 사용합니다.
+ */
 export type AuthResponse = { //google login response type
   status?: number
   message?: string
@@ -10,75 +14,52 @@ export type AuthResponse = { //google login response type
   refreshToken?: string
   email?: string
   username?: string
-  user_num?: string | number
+  userNum?: string | number
 }
 
+/**
+ * OAuth 토큰 교환 응답 타입
+ */
 export type OAuthTokenResponse = { // OAuth token response type
-  access_token?: string
-  refresh_token?: string
+  accessToken?: string
+  refreshToken?: string
   expires_in?: number
   token_type?: string
 }
 
+/**
+ * MBTI 질문 응답 타입(서버 전송용)
+ */
 export type MbtiAnswer = { // for MBTI questionnaire answers 
   questionId: number
   answer: 0 | 1
 }
 
-
-export type AuthCallbackResult = { 
-  token?: string
+/**
+ * OAuth 콜백 결과: 토큰 쌍
+ */
+export type AuthCallbackResult = { // OAuth callback result type
   accessToken?: string
   refreshToken?: string
 }
 
-export type Destination = {
-  id: string
-  name: string
-  description: string
-}
 
-export type Recommendation = {
-  id: string
-  rank: string
-  title: string
-  reason: string
-}
 
-export type ItineraryItem = {
-  id: string
-  title: string
-  description: string
-}
-
-export type ItineraryDay = {
-  day: number
-  title: string
-  items: ItineraryItem[]
-}
 
 export type Persona = {
   keyword: string
   tags: string[]
   description: string
-  destinations: Destination[]
-  itinerary: ItineraryDay[]
-  recommendations?: Recommendation[]
+  recommendations?: {
+    id: string
+    rank: string
+    title: string
+    reason: string
+  }[]
+  
 }
 
-export type StoredUser = {
-  email: string
-  username: string
-  password: string
-}
-
-export type HistoryEntry = {
-  id: string
-  createdAt: number
-  persona: Persona
-}
-
-export type Question = {
+export type Question = { // MBTI 질문 타입
   title: string
   options: [string, string]
 }

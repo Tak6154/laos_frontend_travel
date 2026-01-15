@@ -1,3 +1,5 @@
+// 파일: src/pages/AuthCallbackPage.tsx
+// 설명: OAuth 콜백을 처리하고 백엔드에서 토큰을 받아 세션을 완료합니다.
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { exchangeCodeForToken } from '../services/authService'
@@ -6,6 +8,11 @@ import Card from '../components/ui/Card'
 import Spinner from '../components/ui/Spinner'
 import { setAuthed } from '../storage/authStorage'
 
+/**
+ * OAuth 콜백 처리 페이지
+ * - URL의 `code`와 `state`를 확인하고 백엔드에 토큰 교환 요청을 보냅니다.
+ * - 교환 성공 시 세션을 설정하고 메인 페이지로 이동합니다.
+ */
 export default function AuthCallbackPage() {
   const navigate = useNavigate()
   const location = useLocation()

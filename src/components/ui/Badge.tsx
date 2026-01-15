@@ -1,5 +1,11 @@
+// 파일: src/components/ui/Badge.tsx
+// 설명: 작은 배지(라벨)를 표시하는 컴포넌트입니다.
 import type { BadgeProps, BadgeVariant } from '../../types/all'
 
+/**
+ * 배지(라벨) 컴포넌트
+ * @param props BadgeProps
+ */
 export default function Badge({ variant = 'default', children, className = '' }: BadgeProps) {
   const baseStyles = 'inline-block rounded-full px-3 py-1 text-sm'
   
