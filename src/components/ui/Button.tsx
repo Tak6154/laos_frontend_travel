@@ -1,10 +1,7 @@
-// 파일: src/components/ui/Button.tsx
-// 설명: 재사용 가능한 버튼 컴포넌트입니다.
-import type { ButtonProps, ButtonVariant, ButtonSize } from '../../types/all'
-
 /**
- * 버튼 컴포넌트
- * @param props ButtonProps (variant, size, fullWidth 등)
+ * 다양한 스타일과 크기를 지원하는 재사용 가능한 버튼 컴포넌트입니다.
+ * `variant`, `size`, `fullWidth` 등의 프롭을 통해 디자인을 유연하게 변경할 수 있습니다.
+ * @param {ButtonProps} props - `variant`, `size`, `fullWidth` 등 버튼의 외형과 동작을 제어하는 프롭스
  */
 export default function Button({
   variant = 'primary',
@@ -38,7 +35,7 @@ export default function Button({
     variantStyles[variant],
     sizeStyles[size],
     widthStyle,
-    className,
+className,
   ]
     .filter(Boolean)
     .join(' ')

@@ -1,10 +1,10 @@
-// 파일: src/components/ui/Alert.tsx
-// 설명: 알림(성공/오류 등)을 표시하는 컴포넌트입니다.
-import type { AlertProps, AlertType } from '../../types/all'
-
 /**
- * 알림(Toast/Alert) 컴포넌트
- * @param props AlertProps
+ * 사용자에게 정보를 전달하는 알림(Alert) 컴포넌트입니다.
+ * 'success', 'error', 'warning', 'info' 네 가지 유형에 따라 다른 스타일을 적용합니다.
+ * @param {AlertProps} props - 컴포넌트 프롭스
+ * @param {AlertType} [props.type='info'] - 알림의 종류 (색상 결정)
+ * @param {React.ReactNode} [props.children] - 알림 내부에 표시될 내용
+ * @param {string} [props.className] - 추가적으로 적용할 CSS 클래스
  */
 export default function Alert({ type = 'info', children, className = '' }: AlertProps) {
   const baseStyles = 'rounded-2xl border-2 px-4 py-3 text-sm'

@@ -21,9 +21,6 @@ export default function AuthCallbackPage() {
   const params = useMemo(() => new URLSearchParams(location.search), [location.search])
 
   const code = params.get('code')
-  // console.log("✅ 인가 코드:", code)
-  // console.log("✅ 코드 길이:", code?.length)
-  // console.log("✅ 슬래시 포함?:", code?.includes('/'))
   const state = params.get('state')
   const oauthError = params.get('error')
   const oauthErrorDescription = params.get('error_description')

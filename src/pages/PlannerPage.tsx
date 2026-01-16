@@ -20,10 +20,11 @@ type Message = {
   options?: string[]
 }
 
-// PlannerPage: 사용자에게 MBTI 관련 문항을 순차적으로 제시하고 응답을 모아
-// - 모든 답변이 모이면 `analyzePersonaAsync`로 MBTI 기반 페르소나를 미리 생성
-// - 생성된 페르소나는 세션에 저장되고 후속 질문 페이지로 라우팅됩니다
-// 주요 주의점: 질문 수(totalSteps)와 메시지 흐름(step 관리)에 따른 경계 조건을 신경써야 합니다.
+/**
+ * 플래너(질문) 페이지
+ * - 사용자에게 MBTI 문항을 순차적으로 제시하고 응답을 수집합니다.
+ * - 모든 응답이 완료되면 페르소나 분석을 요청하고, 그 결과를 바탕으로 다음 페이지로 이동합니다.
+ */
 
 function makeId(prefix: string) {
   return `${prefix}_${Math.random().toString(16).slice(2)}`

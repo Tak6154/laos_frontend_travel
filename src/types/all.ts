@@ -1,12 +1,13 @@
-// Unified types for the project
+// 파일: src/types/all.ts
+// 설명: 애플리케이션 전체에서 사용되는 공통 타입을 정의합니다.
 
 import type { ReactNode, MouseEventHandler } from 'react'
 
 /**
- * 로그인 / 회원가입 엔드포인트에서 반환하는 응답 타입
- * - 일부 백엔드는 `token` 키를 사용하고, 일부는 `accessToken`을 사용합니다.
+ * 로그인 또는 회원가입 API의 응답 형식을 정의합니다.
+ * 백엔드 구현에 따라 `token` 또는 `accessToken` 필드를 포함할 수 있습니다.
  */
-export type AuthResponse = { //google login response type
+export type AuthResponse = {
   status?: number
   message?: string
   token?: string
@@ -18,9 +19,9 @@ export type AuthResponse = { //google login response type
 }
 
 /**
- * OAuth 토큰 교환 응답 타입
+ * OAuth 토큰 교환 API의 응답 형식을 정의합니다.
  */
-export type OAuthTokenResponse = { // OAuth token response type
+export type OAuthTokenResponse = {
   accessToken?: string
   refreshToken?: string
   expires_in?: number
@@ -28,43 +29,47 @@ export type OAuthTokenResponse = { // OAuth token response type
 }
 
 /**
- * MBTI 질문 응답 타입(서버 전송용)
+ * MBTI 질문에 대한 답변 형식을 정의합니다. (서버 전송용)
  */
-export type MbtiAnswer = { // for MBTI questionnaire answers 
+export type MbtiAnswer = {
   questionId: number
   answer: 0 | 1
 }
 
 /**
- * OAuth 콜백 결과: 토큰 쌍
+ * OAuth 콜백 성공 시 반환되는 토큰 결과의 형식을 정의합니다.
  */
-export type AuthCallbackResult = { // OAuth callback result type
+export type AuthCallbackResult = {
   accessToken?: string
   refreshToken?: string
 }
 
-
-
-
+/**
+ * 사용자의 페르소나 데이터 모델을 정의합니다.
+ * MBTI 결과 키워드, 태그, 설명 및 추천 여행지 목록을 포함합니다.
+ */
 export type Persona = {
   keyword: string
   tags: string[]
   description: string
   recommendations?: {
-    id: string
+    id:string
     rank: string
     title: string
     reason: string
   }[]
-  
 }
 
-export type Question = { // MBTI 질문 타입
+/**
+ * MBTI 질문의 형식을 정의합니다.
+ */
+export type Question = {
   title: string
   options: [string, string]
 }
 
-// Component prop types
+// UI 컴포넌트 Prop 타입을 정의합니다.
+
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 

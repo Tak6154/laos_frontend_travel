@@ -11,18 +11,19 @@ import { getAnswers, getMbtiPersona, setPersona } from '../storage/personaStorag
 import type { Persona } from '../types/all'
 import { useTranslation } from 'react-i18next'
 
-// FollowupQuestionPage: 사용자가 자연어로 추가 요청(후속 질문)을 입력하면
-// - `/question` 엔드포인트에 프롬프트를 보내고 응답(content)에 포함된 JSON 문자열을 파싱하여
-//   추천(Persona) 객체를 구성합니다.
-// - 응답 형식에 대한 강한 가정(snake_case keys, content에 JSON 문자열 포함)이 있으므로
-//   백엔드 응답 스키마가 달라지면 `normalizeQuestionResponse`를 수정해야 합니다.
-
+/**
+ * API 응답을 Persona 객체로 정규화합니다.
+ * 백엔드 응답 스키마가 변경되면 이 함수를 수정해야 합니다.
+ * @param data - API로부터 받은 알 수 없는 타입의 데이터
+ * @returns {Persona} - 정규화된 페르소나 객체
+ * @throws {Error} - 데이터 형식이 예상과 다를 경우 오류를 발생시킵니다.
+ */
 function normalizeQuestionResponse(data: unknown): Persona {
-  // 1. 최상위 데이터가 객체이며, 'content' 속성이 문자열인지 엄격하게 검증
+  // 1. 응답 데이터 및 content 속성 검증
   if (
-    !data || 
-    typeof data !== 'object' || 
-    !('content' in data) || 
+    !data ||
+    typeof data !== 'object' ||
+    !('content' in data) ||
     typeof (data as Record<string, unknown>).content !== 'string'
   ) {
     throw new Error('API 응답 형식이 올바르지 않습니다. ({ "content": "..." } 형식이 필요합니다.)')
@@ -31,7 +32,7 @@ function normalizeQuestionResponse(data: unknown): Persona {
   const contentString = (data as Record<string, unknown>).content as string
   let items: unknown[]
 
-  // 2. content 내부의 문자열을 JSON 파싱
+  // 2. content를 JSON으로 파싱
   try {
     items = JSON.parse(contentString)
   } catch {
@@ -43,15 +44,12 @@ function normalizeQuestionResponse(data: unknown): Persona {
     throw new Error('content 파싱 결과가 배열 형식이 아닙니다.')
   }
 
-  // 4. 내부 데이터 매핑 (snake_case 키값인 travel_destination, recommend_reason 만 처리)
+  // 4. 각 항목을 Recommendation 객체로 매핑
   const recommendations = items.map((item, idx) => {
     const obj = (item as Record<string, unknown>) ?? {}
 
-    // 다른 키(camelCase 등) 검사 로직을 제거하고 지정된 키만 확인
     const destination = typeof obj.travel_destination === 'string' ? obj.travel_destination : ''
     const reason = typeof obj.recommend_reason === 'string' ? obj.recommend_reason : ''
-
-    // 제목이 비어있을 경우 예외 처리
     const title = destination || `추천 ${idx + 1}`
 
     return {
@@ -69,6 +67,12 @@ function normalizeQuestionResponse(data: unknown): Persona {
     recommendations,
   }
 }
+
+/**
+ * 추가 질문 페이지
+ * - 사용자로부터 자연어 입력을 받아 페르소나 기반 추천을 요청합니다.
+ * - 입력 없이 '건너뛰기'도 가능하며, 이 경우 MBTI 기반 추천을 받습니다.
+ */
 
 export default function FollowupQuestionPage() {
   const { t, i18n } = useTranslation();

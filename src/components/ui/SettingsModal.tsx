@@ -1,19 +1,13 @@
-// 파일: src/components/ui/SettingsModal.tsx
-// 설명: 사용자 설정(언어 등)을 변경하는 모달을 제공합니다.
-import { useState } from 'react'
-import { useLocation } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
-import { IoSettingsSharp, IoClose } from 'react-icons/io5'
-import { IoIosLogOut } from 'react-icons/io'
-import { MdDeleteForever } from 'react-icons/md'
-import { FaSpinner } from 'react-icons/fa'
-import { logout, deletedAccount } from '../../services/api'
-import { clearAuth } from '../../storage/authStorage'
-import { clearAnswers, clearMbtiPersona, clearPersona } from '../../storage/personaStorage'
-
 /**
- * 설정 모달 컴포넌트
- * - 언어 변경, 로그아웃/회원탈퇴 기능을 제공합니다.
+ * 애플리케이션 설정을 관리하는 모달 컴포넌트입니다.
+ * 주요 기능:
+ * - 언어 변경 (한국어, 영어, 라오어)
+ * - 로그아웃 (API 호출 및 로컬 인증 정보 삭제)
+ * - 회원 탈퇴 (API 호출 및 로컬 인증 정보 삭제)
+ *
+ * 이 컴포넌트는 자체적으로 열림/닫힘 상태를 관리하며,
+ * `react-router-dom`의 `useLocation`을 사용하여 현재 경로에 따라 UI를 조건부로 렌더링합니다. (예: 로그인 페이지에서 로그아웃 버튼 숨김)
+ * 언어 변경 시 `i18next`와 `localStorage`를 업데이트하고 페이지를 새로고침하여 변경사항을 즉시 적용합니다.
  */
 export default function SettingsModal() {
   const { t, i18n } = useTranslation()

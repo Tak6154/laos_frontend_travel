@@ -1,3 +1,6 @@
+// 파일: src/storage/personaStorage.ts
+// 설명: 페르소나 관련 데이터(MBTI 결과, 추천) 및 사용자의 답변을 `sessionStorage`에 관리하는 헬퍼 함수들을 제공합니다.
+//       모든 함수는 JSON 직렬화/역직렬화를 안전하게 처리하며, 파싱 오류 발생 시 null을 반환하여 안정성을 보장합니다.
 import { STORAGE_KEYS } from './keys'
 import { writeJson } from './storage'
 import type { Persona } from '../types/all'

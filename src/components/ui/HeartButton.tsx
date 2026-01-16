@@ -1,10 +1,12 @@
-// 파일: src/components/ui/HeartButton.tsx
-// 설명: 좋아요(하트) 버튼 컴포넌트입니다.
-import type { HeartButtonProps } from '../../types/all'
-
 /**
- * 좋아요(하트) 버튼 컴포넌트
- * @param props HeartButtonProps
+ * '좋아요' 또는 '즐겨찾기' 기능을 위한 하트 모양 버튼 컴포넌트입니다.
+ * `active` 프롭에 따라 하트의 채움 상태가 변경됩니다.
+ * @param {HeartButtonProps} props - 컴포넌트 프롭스
+ * @param {boolean} props.active - 버튼의 활성화 상태
+ * @param {React.MouseEventHandler<HTMLButtonElement>} [props.onClick] - 버튼 클릭 이벤트 핸들러
+ * @param {string} props.ariaLabel - 접근성을 위한 'aria-label' 속성
+ * @param {string} props.title - 버튼에 대한 툴팁으로 표시될 제목
+ * @param {boolean} [props.disabled] - 버튼의 비활성화 상태
  */
 export default function HeartButton({
   active,

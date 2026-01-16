@@ -1,10 +1,8 @@
-// 파일: src/components/ui/ToggleTabs.tsx
-// 설명: 토글형 탭(UI) 컴포넌트입니다.
-import type { ToggleTabsProps } from '../../types/all'
-
 /**
- * 토글 탭 컴포넌트
- * @param props ToggleTabsProps
+ * 두 개의 선택지 중 하나를 선택하는 토글 탭(Toggle Tabs) UI 컴포넌트입니다.
+ * 상위 컴포넌트에서 `value`와 `onChange` 핸들러를 받아 상태를 제어하는 제어 컴포넌트입니다.
+ * @template T - 탭의 `value`에 사용될 문자열 리터럴 타입
+ * @param {ToggleTabsProps<T>} props - 컴포넌트 프롭스
  */
 export default function ToggleTabs<T extends string>({
   value,

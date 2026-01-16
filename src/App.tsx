@@ -9,6 +9,13 @@ import FollowupQuestionPage from './pages/FollowupQuestionPage'
 import ResultPage from './pages/ResultPage'
 import { isAuthed } from './storage/authStorage'
 
+/**
+ * 인증이 필요한 라우트를 보호하는 컴포넌트입니다.
+ * 사용자가 인증되지 않은 경우, 로그인 페이지로 리디렉션합니다.
+ * @param {object} props - 컴포넌트 속성
+ * @param {React.ReactNode} props.children - 래핑된 자식 컴포넌트
+ * @returns {JSX.Element} - 인증 상태에 따라 자식 컴포넌트 또는 리디렉션을 렌더링합니다.
+ */
 function RequireAuth({ children }: { children: React.ReactNode }) {
   if (!isAuthed()) return <Navigate to="/login" replace />
   return <>{children}</>

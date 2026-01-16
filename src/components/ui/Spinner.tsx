@@ -1,7 +1,6 @@
-// 파일: src/components/ui/Spinner.tsx
-// 설명: 로딩 표시(스피너)를 렌더링하는 단순 컴포넌트입니다.
 /**
- * 스피너 렌더링 컴포넌트
+ * 로딩 중임을 나타내는 스피너(Spinner) UI 컴포넌트입니다.
+ * CSS 애니메이션을 사용하여 구현되었으며, 별도의 프롭을 받지 않습니다.
  */
 export default function Spinner() {
   return (

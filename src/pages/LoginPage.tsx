@@ -42,6 +42,12 @@ export default function LoginPage() {
   const [formError, setFormError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  /**
+   * 인증 응답을 처리하고 사용자를 플래너 페이지로 리디렉션합니다.
+   * 다양한 백엔드 API와의 호환성을 위해 여러 토큰 키(예: accessToken/token, refreshToken/refreshtoken)를 지원합니다.
+   * @param _email - 현재 사용되지 않지만 나중을 위해 예약된 이메일 파라미터
+   * @param response - 인증 API의 응답 객체
+   */
   const completeAuthAndGo = (
     _email: string,
     response: { accessToken?: string; token?: string; userNum?: string | number; refreshToken?: string }

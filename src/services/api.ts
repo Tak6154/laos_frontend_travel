@@ -1,6 +1,7 @@
 // 파일: src/services/api.ts
-// 설명: axios 기반의 API 클라이언트 유틸리티입니다.
-// - axios 인스턴스 캐시, 자동 토큰 갱신(interceptor), 요청 래퍼(apiRequest)를 제공합니다.
+// 설명: 애플리케이션의 주 API 클라이언트입니다.
+// - axios 기반이며, 자동 토큰 갱신, 요청/응답 표준화 등의 기능을 제공합니다.
+// - `apiRequest` 함수를 통해 일관된 방식으로 API를 호출할 수 있습니다.
 import axios, { AxiosHeaders, type AxiosInstance, type AxiosRequestHeaders } from 'axios'
 import type { Persona, AuthResponse, OAuthTokenResponse, MbtiAnswer } from '../types/all'
 import { getAuthToken, getRefreshToken, setAuthed, clearAuth } from '../storage/authStorage'
@@ -198,9 +199,8 @@ export async function postLogin(payload: {
 }
 
 export async function postGoogleOAuthCallback(code: string): Promise<OAuthTokenResponse> {
-  // 소셜 연동/콜백: Authorization 헤더는 AccessToken(Bearer) 용도로 유지하고, 인가 코드는 body로 보낸다.
-  // NOTE: OAuth 코드 교환 요청은 일반적으로 인증 헤더 없이 호출되어야 합니다.
-  // 현재 `skipAuth: false` 로 되어 있는데, 백엔드 요구사항에 따라 `skipAuth: true`로 변경하는 것을 권장합니다.
+  // NOTE: OAuth 코드 교환 요청은 일반적으로 인증 헤더 없이 호출되어야 하므로,
+  // 백엔드 요구사항에 따라 `skipAuth: true`로 설정하는 것을 권장합니다.
   const base = import.meta.env.VITE_API_BASE_URL || '/api'
   return apiRequest<OAuthTokenResponse>('/oauth/callback/google', {
     method: 'POST',

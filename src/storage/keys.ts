@@ -1,5 +1,7 @@
-// 중앙에서 사용하는 로컬/세션 스토리지 키 모음
-// 변경 시 기존 저장값과의 호환성에 주의하세요.
+// 파일: src/storage/keys.ts
+// 설명: 애플리케이션 전체에서 사용되는 LocalStorage 및 SessionStorage 키를 중앙에서 관리합니다.
+// 이 접근 방식은 '매직 문자열' 사용을 방지하여 코드 유지보수성을 높이고,
+// 키 이름 변경 시 발생할 수 있는 오류를 줄여줍니다.
 export const STORAGE_KEYS = {
   email: 'mt_email',
   userNum: 'mt_user_num',

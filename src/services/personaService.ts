@@ -4,9 +4,10 @@ import { postPersonaAnalysis } from './api'
 import type { Persona, MbtiAnswer } from '../types/all'
 
 /**
- * 숫자형 응답 배열을 서버용 `MbtiAnswer[]`로 매핑하고 페르소나 분석을 요청합니다.
- * @param answers 0 또는 1로 표현된 응답 배열
- * @returns Promise<Persona>
+ * 사용자의 MBTI 응답을 서버에 전송하여 페르소나 분석을 요청합니다.
+ *
+ * @param answers - 사용자가 선택한 MBTI 질문에 대한 답변 배열 (0 또는 1).
+ * @returns Promise<Persona> - 서버로부터 분석된 페르소나 객체를 반환하는 프로미스.
  */
 export async function analyzePersonaAsync(answers: number[]): Promise<Persona> {
   const mappedAnswers: MbtiAnswer[] = answers.map((answer, idx) => ({

@@ -1,16 +1,14 @@
+// 파일: src/storage/authStorage.ts
+// 설명: 인증 토큰(Access Token, Refresh Token)을 관리하는 모듈입니다.
+// - Access Token: XSS 공격의 영향을 최소화하기 위해 메모리에만 저장됩니다. (페이지 새로고침 시 소멸)
+// - Refresh Token: 세션 유지를 위해 localStorage에 저장됩니다. (더 높은 보안을 위해선 Secure, HttpOnly 쿠키 사용을 고려할 수 있습니다.)
 import { STORAGE_KEYS } from './keys'
 
-
-// 인증 토큰 저장소
-// - access token은 메모리(inMemoryAccessToken)에만 보관합니다 (페이지 새로고침 시 소멸).
-// - refresh token은 장기 보관을 위해 localStorage에 저장합니다.
-// 이유: XSS 공격으로부터 refresh token 보호를 위해 더 안전한 보관 전략을 사용할 수 있으나,
-// 현재 구현은 간단한 로컬 스토리지 사용입니다. 필요 시 Secure cookie 기반으로 변경 고려.
 let inMemoryAccessToken: string | null = null
 
 /**
- * 현재 인증 상태를 반환합니다.
- * @returns true if access token exists in memory
+ * 사용자의 현재 인증 상태를 확인합니다.
+ * @returns {boolean} 메모리에 Access Token이 존재하면 true, 그렇지 않으면 false를 반환합니다.
  */
 export function isAuthed(): boolean {
   return Boolean(getAuthToken())
@@ -18,8 +16,8 @@ export function isAuthed(): boolean {
 
 /**
  * 인증 정보를 설정합니다.
- * @param accessToken 메모리에 보관할 단기 access token
- * @param refreshToken 로컬 스토리지에 저장할 refresh token
+ * @param {string | null} [accessToken] - 메모리에 저장할 Access Token.
+ * @param {string | null} [refreshToken] - localStorage에 저장할 Refresh Token.
  */
 export function setAuthed(accessToken?: string | null, refreshToken?: string | null): void {
   if (accessToken) {
@@ -31,30 +29,33 @@ export function setAuthed(accessToken?: string | null, refreshToken?: string | n
 }
 
 /**
- * 메모리에 보관된 access token을 반환합니다.
+ * 메모리에 저장된 Access Token을 반환합니다.
+ * @returns {string | null} 저장된 Access Token 또는 null.
  */
 export function getAuthToken(): string | null {
   return inMemoryAccessToken
 }
 
 /**
- * 메모리의 access token을 설정/초기화합니다.
+ * 메모리의 Access Token을 설정하거나 초기화합니다.
+ * @param {string | null} [token] - 새로 설정할 Access Token.
  */
 export function setAuthToken(token?: string | null) {
   inMemoryAccessToken = token ?? null
 }
 
 /**
- * 로컬 스토리지에 보관된 refresh token을 반환합니다.
+ * localStorage에 저장된 Refresh Token을 반환합니다.
+ * @returns {string | null} 저장된 Refresh Token 또는 null.
  */
 export function getRefreshToken(): string | null {
   return localStorage.getItem(STORAGE_KEYS.refreshToken)
 }
 
 /**
- * 인증 정보를 초기화합니다 (로그아웃).
+ * 모든 인증 정보를 초기화합니다 (로그아웃 시 사용).
  */
-export function clearAuth() { // 로그아웃: 메모리 토큰 제거 및 refresh token 삭제
+export function clearAuth() {
   inMemoryAccessToken = null
   localStorage.removeItem(STORAGE_KEYS.refreshToken)
 }
