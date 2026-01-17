@@ -4,6 +4,8 @@
  * @template T - 탭의 `value`에 사용될 문자열 리터럴 타입
  * @param {ToggleTabsProps<T>} props - 컴포넌트 프롭스
  */
+import type { ToggleTabsProps } from '../../types/all'
+
 export default function ToggleTabs<T extends string>({
   value,
   onChange,

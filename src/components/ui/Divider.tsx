@@ -5,6 +5,8 @@
  * @param {string} [props.text] - 구분선 중앙에 표시할 텍스트
  * @param {string} [props.className] - 추가적으로 적용할 CSS 클래스
  */
+import type { DividerProps } from '../../types/all'
+
 export default function Divider({ text, className = '' }: DividerProps) {
   if (text) {
     return (

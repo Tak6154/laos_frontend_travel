@@ -4,6 +4,8 @@
  * @param {ProgressBarProps} props - 컴포넌트 프롭스
  * @param {number} props.percent - 채워질 진행률 (0-100)
  */
+import type { ProgressBarProps } from '../../types/all'
+
 export default function ProgressBar({ percent }: ProgressBarProps) {
   const safe = Math.min(100, Math.max(0, percent))
   return (

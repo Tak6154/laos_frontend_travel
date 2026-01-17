@@ -9,6 +9,17 @@
  * `react-router-dom`의 `useLocation`을 사용하여 현재 경로에 따라 UI를 조건부로 렌더링합니다. (예: 로그인 페이지에서 로그아웃 버튼 숨김)
  * 언어 변경 시 `i18next`와 `localStorage`를 업데이트하고 페이지를 새로고침하여 변경사항을 즉시 적용합니다.
  */
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router-dom'
+import { IoSettingsSharp, IoClose } from 'react-icons/io5'
+import { IoIosLogOut } from 'react-icons/io'
+import { FaSpinner } from 'react-icons/fa'
+import { MdDeleteForever } from 'react-icons/md'
+import { logout, deletedAccount } from '../../services/api'
+import { clearAuth } from '../../storage/authStorage'
+import { clearPersona, clearMbtiPersona, clearAnswers } from '../../storage/personaStorage'
+
 export default function SettingsModal() {
   const { t, i18n } = useTranslation()
   const location = useLocation()

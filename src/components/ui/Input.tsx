@@ -3,6 +3,9 @@
  * `id`가 제공되지 않으면 `useId`를 통해 자동으로 고유 ID를 생성하여 접근성을 보장합니다.
  * @param {InputProps} props - `label`, `error`, `helperText` 등 입력 필드의 상태와 외형을 제어하는 프롭스
  */
+import { useId } from 'react'
+import type { InputProps } from '../../types/all'
+
 export default function Input({
   label,
   error,

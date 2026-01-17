@@ -1,3 +1,4 @@
+import type { AlertType, AlertProps } from '../../types/all'
 /**
  * 사용자에게 정보를 전달하는 알림(Alert) 컴포넌트입니다.
  * 'success', 'error', 'warning', 'info' 네 가지 유형에 따라 다른 스타일을 적용합니다.

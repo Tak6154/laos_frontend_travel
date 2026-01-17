@@ -3,6 +3,8 @@
  * `variant`, `size`, `fullWidth` 등의 프롭을 통해 디자인을 유연하게 변경할 수 있습니다.
  * @param {ButtonProps} props - `variant`, `size`, `fullWidth` 등 버튼의 외형과 동작을 제어하는 프롭스
  */
+import type { ButtonProps, ButtonVariant, ButtonSize } from '../../types/all'
+
 export default function Button({
   variant = 'primary',
   size = 'md',

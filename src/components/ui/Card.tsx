@@ -5,6 +5,8 @@
  * @param {React.ReactNode} [props.children] - 카드 내부에 표시될 컨텐츠
  * @param {string} [props.className] - 추가적으로 적용할 CSS 클래스
  */
+import type { CardProps } from '../../types/all'
+
 export default function Card({
   children,
   className,

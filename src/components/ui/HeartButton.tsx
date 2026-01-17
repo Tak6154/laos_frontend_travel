@@ -8,6 +8,8 @@
  * @param {string} props.title - 버튼에 대한 툴팁으로 표시될 제목
  * @param {boolean} [props.disabled] - 버튼의 비활성화 상태
  */
+import type { HeartButtonProps } from '../../types/all'
+
 export default function HeartButton({
   active,
   onClick,

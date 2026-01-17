@@ -6,6 +6,8 @@
  * @param {React.ReactNode} [props.children] - 메시지 내용
  * @param {string} [props.className] - 추가적으로 적용할 CSS 클래스
  */
+import type { ChatMessageProps } from '../../types/all'
+
 export default function ChatMessage({ role, children, className = '' }: ChatMessageProps) {
   const isSystem = role === 'system'
   

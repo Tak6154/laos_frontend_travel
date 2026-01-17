@@ -6,6 +6,8 @@
  * @param {string} [props.outerClassName] - 최외곽 div에 적용할 추가 CSS 클래스
  * @param {string} [props.innerClassName] - 컨텐츠 컨테이너 div에 적용할 추가 CSS 클래스
  */
+import type { PageShellProps } from '../../types/all'
+
 export default function PageShell({
   children,
   outerClassName,

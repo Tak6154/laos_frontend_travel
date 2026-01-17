@@ -6,6 +6,8 @@
  * @param {React.ReactNode} [props.children] - 배지 내부에 표시될 내용
  * @param {string} [props.className] - 추가적으로 적용할 CSS 클래스
  */
+import type { BadgeProps, BadgeVariant } from '../../types/all'
+
 export default function Badge({ variant = 'default', children, className = '' }: BadgeProps) {
   const baseStyles = 'inline-block rounded-full px-3 py-1 text-sm'
   

@@ -1,7 +1,7 @@
 // 파일: src/pages/LoginPage.tsx
 // 설명: 로컬 로그인 및 회원가입 화면을 렌더링하고 인증 흐름을 시작/완료합니다.
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, ChangeEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PageShell from '../components/layout/PageShell'
 import Card from '../components/ui/Card'
@@ -166,7 +166,7 @@ export default function LoginPage() {
                   label={t("loginPage.id")}
                   required
                   value={loginId}
-                  onChange={(e) => setLoginId(e.target.value)}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => setLoginId(e.target.value)}
                   placeholder="your_id"
                 />
 
@@ -176,7 +176,7 @@ export default function LoginPage() {
                   label={t("loginPage.password")}
                   required
                   value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => setLoginPassword(e.target.value)}
                   placeholder="••••••••"
                 />
 
@@ -201,7 +201,7 @@ export default function LoginPage() {
                   label={t('loginPage.Email')}
                   required
                   value={signupEmail}
-                  onChange={(e) => setSignupEmail(e.target.value)}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => setSignupEmail(e.target.value)}
                   placeholder="you@example.com"
                 />
 
@@ -211,7 +211,7 @@ export default function LoginPage() {
                   label={t("loginPage.id")}
                   required
                   value={signupUsername}
-                  onChange={(e) => setSignupUsername(e.target.value)}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => setSignupUsername(e.target.value)}
                   placeholder={t("loginPage.placeholder.id")}
                 />
 
@@ -221,7 +221,7 @@ export default function LoginPage() {
                   label={t("loginPage.password")}
                   required
                   value={signupPassword}
-                  onChange={(e) => setSignupPassword(e.target.value)}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => setSignupPassword(e.target.value)}
                   placeholder={t("loginPage.placeholder.password")}
                 />
 
@@ -231,7 +231,7 @@ export default function LoginPage() {
                   label={t("loginPage.checkPW")}
                   required
                   value={signupPasswordConfirm}
-                  onChange={(e) => setSignupPasswordConfirm(e.target.value)}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => setSignupPasswordConfirm(e.target.value)}
                   placeholder={t("loginPage.placeholder.checkPW")}
                 />
 
